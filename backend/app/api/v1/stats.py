@@ -37,10 +37,14 @@ async def get_dashboard_stats(
     # Calculate average response time (mock for now)
     avg_response_time = 2.5  # hours
 
+    # Convert SQLAlchemy models to Pydantic models
+    def to_response(s) -> StatsResponse:
+        return StatsResponse.model_validate(s, from_attributes=True)
+
     return DashboardStats(
-        today=today_stats,
-        week=week_stats,
-        month=month_stats,
+        today=to_response(today_stats),
+        week=to_response(week_stats),
+        month=to_response(month_stats),
         conversion_rate=conversion_rate,
         avg_response_time=avg_response_time
     )
@@ -56,7 +60,7 @@ async def get_daily_stats(
     target_date = date.date() if date else datetime.utcnow().date()
     stats = _get_or_create_stats(db, current_user.id, target_date)
 
-    return stats
+    return StatsResponse.model_validate(stats, from_attributes=True)
 
 
 @router.get("/trends")
@@ -195,19 +199,35 @@ async def get_conversion_funnel(
 
 def _get_or_create_stats(db: Session, user_id: int, date):
     """获取或创建统计数据"""
+    from datetime import datetime as dt
+    # Convert date to datetime range for accurate comparison
+    if hasattr(date, 'hour'):
+        date_start = date.replace(hour=0, minute=0, second=0, microsecond=0)
+    else:
+        date_start = dt.combine(date, dt.min.time())
+
     stats = db.query(StatsDaily).filter(
         StatsDaily.user_id == user_id,
-        StatsDaily.date == date
+        StatsDaily.date >= date_start,
+        StatsDaily.date < date_start + timedelta(days=1)
     ).first()
 
     if not stats:
-        # Create default stats
         stats = StatsDaily(
             user_id=user_id,
-            date=date
+            date=date_start
         )
         db.add(stats)
-        db.commit()
-        db.refresh(stats)
+        try:
+            db.commit()
+            db.refresh(stats)
+        except Exception:
+            db.rollback()
+            # Re-query in case of concurrent creation
+            stats = db.query(StatsDaily).filter(
+                StatsDaily.user_id == user_id,
+                StatsDaily.date >= date_start,
+                StatsDaily.date < date_start + timedelta(days=1)
+            ).first()
 
     return stats
