@@ -1,53 +1,40 @@
-import { defineStore } from 'pinia'
-import { ref, computed, watch } from 'vue'
+import { create } from 'zustand'
 
-export const useThemeStore = defineStore('theme', () => {
-  const isDark = ref(false)
+interface ThemeState {
+  isDark: boolean
+  toggleTheme: () => void
+  setTheme: (dark: boolean) => void
+  initialize: () => void
+}
 
-  function toggleTheme() {
-    isDark.value = !isDark.value
-  }
+export const useThemeStore = create<ThemeState>((set, get) => ({
+  isDark: false,
 
-  function setTheme(dark: boolean) {
-    isDark.value = dark
-  }
+  toggleTheme: () => {
+    const next = !get().isDark
+    set({ isDark: next })
+    localStorage.setItem('theme', next ? 'dark' : 'light')
+    document.documentElement.classList.toggle('dark', next)
+  },
 
-  function initialize() {
-    // Check system preference
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+  setTheme: (dark) => {
+    set({ isDark: dark })
+    localStorage.setItem('theme', dark ? 'dark' : 'light')
+    document.documentElement.classList.toggle('dark', dark)
+  },
 
-    // Check saved preference
+  initialize: () => {
     const saved = localStorage.getItem('theme')
-
-    if (saved === 'dark' || (saved === 'auto' && prefersDark)) {
-      isDark.value = true
+    if (saved === 'dark') {
+      get().setTheme(true)
+    } else if (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      get().setTheme(true)
     }
 
-    // Listen for system changes
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-      if (localStorage.getItem('theme') === 'auto') {
-        isDark.value = e.matches
+      if (!localStorage.getItem('theme')) {
+        get().setTheme(e.matches)
       }
     })
-  }
-
-  // Apply theme to document
-  watch(
-    isDark,
-    (dark) => {
-      if (dark) {
-        document.documentElement.classList.add('dark')
-      } else {
-        document.documentElement.classList.remove('dark')
-      }
-    },
-    { immediate: true }
-  )
-
-  return {
-    isDark,
-    toggleTheme,
-    setTheme,
-    initialize,
-  }
-})
+  },
+}))

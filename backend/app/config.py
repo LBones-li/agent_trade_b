@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     QWEN_API_KEY: str = ""
     OPENAI_API_KEY: str = ""
     OPENAI_API_BASE: str = ""
+    AI_MODEL: str = ""
 
     # Email Service
     SMTP_HOST: str = "smtp.gmail.com"

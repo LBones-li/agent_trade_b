@@ -1,134 +1,99 @@
-import { defineStore } from 'pinia'
-import { ref } from 'vue'
-import { api } from '@/api'
-import type { Workflow, WorkflowCreate, WorkflowUpdate } from '@/types'
+import { create } from 'zustand'
+import { workflowApi } from '../api'
+import type { Workflow, WorkflowCreate, WorkflowUpdate } from '../types/workflow'
 
-export const useWorkflowStore = defineStore('workflow', () => {
-  const workflows = ref<Workflow[]>([])
-  const currentWorkflow = ref<Workflow | null>(null)
-  const loading = ref(false)
-  const error = ref<string | null>(null)
+interface WorkflowState {
+  workflows: Workflow[]
+  currentWorkflow: Workflow | null
+  loading: boolean
+  error: string | null
+  fetchWorkflows: () => Promise<void>
+  fetchWorkflow: (id: string) => Promise<void>
+  createWorkflow: (data: WorkflowCreate) => Promise<Workflow>
+  updateWorkflow: (id: string, data: WorkflowUpdate) => Promise<void>
+  deleteWorkflow: (id: string) => Promise<void>
+  executeWorkflow: (id: string, inputData?: Record<string, unknown>) => Promise<void>
+}
 
-  async function fetchWorkflows() {
-    loading.value = true
-    error.value = null
+export const useWorkflowStore = create<WorkflowState>((set) => ({
+  workflows: [],
+  currentWorkflow: null,
+  loading: false,
+  error: null,
 
+  fetchWorkflows: async () => {
+    set({ loading: true, error: null })
     try {
-      const response = await api.get('/api/v1/workflows')
-      workflows.value = response.data
-    } catch (e: any) {
-      error.value = e.message
+      const workflows = await workflowApi.list()
+      set({ workflows })
+    } catch (e: unknown) {
+      set({ error: e instanceof Error ? e.message : 'Failed to fetch workflows' })
     } finally {
-      loading.value = false
+      set({ loading: false })
     }
-  }
+  },
 
-  async function fetchWorkflow(id: string) {
-    loading.value = true
-    error.value = null
-
+  fetchWorkflow: async (id) => {
+    set({ loading: true, error: null })
     try {
-      const response = await api.get(`/api/v1/workflows/${id}`)
-      currentWorkflow.value = response.data
-      return response.data
-    } catch (e: any) {
-      error.value = e.message
+      const workflow = await workflowApi.get(id)
+      set({ currentWorkflow: workflow })
+    } catch (e: unknown) {
+      set({ error: e instanceof Error ? e.message : 'Failed to fetch workflow' })
+    } finally {
+      set({ loading: false })
+    }
+  },
+
+  createWorkflow: async (data) => {
+    set({ loading: true, error: null })
+    try {
+      const workflow = await workflowApi.create(data)
+      set((s) => ({ workflows: [...s.workflows, workflow] }))
+      return workflow
+    } catch (e: unknown) {
+      set({ error: e instanceof Error ? e.message : 'Failed to create workflow' })
       throw e
     } finally {
-      loading.value = false
+      set({ loading: false })
     }
-  }
+  },
 
-  async function createWorkflow(data: WorkflowCreate) {
-    loading.value = true
-    error.value = null
-
+  updateWorkflow: async (id, data) => {
+    set({ loading: true, error: null })
     try {
-      const response = await api.post('/api/v1/workflows', data)
-      workflows.value.push(response.data)
-      return response.data
-    } catch (e: any) {
-      error.value = e.message
+      const workflow = await workflowApi.update(id, data)
+      set((s) => ({
+        workflows: s.workflows.map((w) => (w.id === id ? workflow : w)),
+        currentWorkflow: s.currentWorkflow?.id === id ? workflow : s.currentWorkflow,
+      }))
+    } catch (e: unknown) {
+      set({ error: e instanceof Error ? e.message : 'Failed to update workflow' })
       throw e
     } finally {
-      loading.value = false
+      set({ loading: false })
     }
-  }
+  },
 
-  async function updateWorkflow(id: string, data: WorkflowUpdate) {
-    loading.value = true
-    error.value = null
-
+  deleteWorkflow: async (id) => {
+    set({ loading: true, error: null })
     try {
-      const response = await api.put(`/api/v1/workflows/${id}`, data)
-
-      const index = workflows.value.findIndex((w) => w.id === id)
-      if (index !== -1) {
-        workflows.value[index] = response.data
-      }
-
-      if (currentWorkflow.value?.id === id) {
-        currentWorkflow.value = response.data
-      }
-
-      return response.data
-    } catch (e: any) {
-      error.value = e.message
+      await workflowApi.delete(id)
+      set((s) => ({ workflows: s.workflows.filter((w) => w.id !== id) }))
+    } catch (e: unknown) {
+      set({ error: e instanceof Error ? e.message : 'Failed to delete workflow' })
       throw e
     } finally {
-      loading.value = false
+      set({ loading: false })
     }
-  }
+  },
 
-  async function deleteWorkflow(id: string) {
-    loading.value = true
-    error.value = null
-
+  executeWorkflow: async (id, inputData) => {
     try {
-      await api.delete(`/api/v1/workflows/${id}`)
-
-      workflows.value = workflows.value.filter((w) => w.id !== id)
-
-      if (currentWorkflow.value?.id === id) {
-        currentWorkflow.value = null
-      }
-    } catch (e: any) {
-      error.value = e.message
+      await workflowApi.execute(id, inputData)
+    } catch (e: unknown) {
+      set({ error: e instanceof Error ? e.message : 'Failed to execute workflow' })
       throw e
-    } finally {
-      loading.value = false
     }
-  }
-
-  async function executeWorkflow(id: string, inputData: Record<string, any>) {
-    loading.value = true
-    error.value = null
-
-    try {
-      const response = await api.post(`/api/v1/workflows/${id}/execute`, {
-        workflow_id: id,
-        input_data: inputData,
-      })
-
-      return response.data
-    } catch (e: any) {
-      error.value = e.message
-      throw e
-    } finally {
-      loading.value = false
-    }
-  }
-
-  return {
-    workflows,
-    currentWorkflow,
-    loading,
-    error,
-    fetchWorkflows,
-    fetchWorkflow,
-    createWorkflow,
-    updateWorkflow,
-    deleteWorkflow,
-    executeWorkflow,
-  }
-})
+  },
+}))

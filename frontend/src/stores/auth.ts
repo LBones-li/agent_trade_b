@@ -1,83 +1,59 @@
-import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
-import { api } from '@/api'
-import type { User, LoginRequest } from '@/types'
+import { create } from 'zustand'
+import { authApi } from '../api'
+import type { User, LoginRequest } from '../types/user'
 
-export const useAuthStore = defineStore('auth', () => {
-  const token = ref<string | null>(localStorage.getItem('access_token'))
-  const refreshToken = ref<string | null>(localStorage.getItem('refresh_token'))
-  const user = ref<User | null>(null)
+interface AuthState {
+  token: string | null
+  refreshToken: string | null
+  user: User | null
+  isAuthenticated: boolean
+  isAdmin: boolean
+  login: (credentials: LoginRequest) => Promise<void>
+  logout: () => Promise<void>
+  fetchUser: () => Promise<void>
+  initialize: () => void
+}
 
-  const isAuthenticated = computed(() => !!token.value)
-  const isAdmin = computed(() => user.value?.isSuperuser || false)
+export const useAuthStore = create<AuthState>((set, get) => ({
+  token: localStorage.getItem('access_token'),
+  refreshToken: localStorage.getItem('refresh_token'),
+  user: null,
+  get isAuthenticated() { return !!get().token },
+  get isAdmin() { return !!get().user?.isSuperuser },
 
-  async function login(credentials: LoginRequest) {
-    const response = await api.post('/api/v1/auth/login/json', credentials)
-    const data = response.data
+  login: async (credentials) => {
+    const data = await authApi.login(credentials)
+    const token = data.access_token || data.token
+    const refresh = data.refresh_token
+    localStorage.setItem('access_token', token)
+    if (refresh) localStorage.setItem('refresh_token', refresh)
+    set({ token, refreshToken: refresh || null })
+    await get().fetchUser()
+  },
 
-    token.value = data.access_token
-    refreshToken.value = data.refresh_token
+  logout: async () => {
+    try { await authApi.logout() } catch {}
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('refresh_token')
+    set({ token: null, refreshToken: null, user: null })
+  },
 
-    localStorage.setItem('access_token', data.access_token)
-    localStorage.setItem('refresh_token', data.refresh_token)
-
-    await fetchUser()
-  }
-
-  async function logout() {
+  fetchUser: async () => {
     try {
-      await api.post('/api/v1/auth/logout')
+      const user = await authApi.me()
+      set({ user })
     } catch {
-      // Ignore logout errors
-    } finally {
-      token.value = null
-      refreshToken.value = null
-      user.value = null
-
       localStorage.removeItem('access_token')
       localStorage.removeItem('refresh_token')
+      set({ token: null, refreshToken: null, user: null })
     }
-  }
+  },
 
-  async function fetchUser() {
-    if (!token.value) return
-
-    const response = await api.get('/api/v1/auth/me')
-    user.value = response.data
-  }
-
-  async function refreshAccessToken() {
-    if (!refreshToken.value) {
-      throw new Error('No refresh token available')
+  initialize: () => {
+    const token = localStorage.getItem('access_token')
+    if (token) {
+      set({ token })
+      get().fetchUser()
     }
-
-    const response = await api.post('/api/v1/auth/refresh', {
-      token: refreshToken.value,
-    })
-
-    token.value = response.data.access_token
-    refreshToken.value = response.data.refresh_token
-
-    localStorage.setItem('access_token', response.data.access_token)
-    localStorage.setItem('refresh_token', response.data.refresh_token)
-  }
-
-  function initialize() {
-    if (token.value) {
-      fetchUser()
-    }
-  }
-
-  return {
-    token,
-    refreshToken,
-    user,
-    isAuthenticated,
-    isAdmin,
-    login,
-    logout,
-    fetchUser,
-    refreshAccessToken,
-    initialize,
-  }
-})
+  },
+}))

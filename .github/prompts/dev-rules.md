@@ -15,13 +15,14 @@
 
 ## 前端规范
 
-- 框架: Vite
-- 语言: TypeScript, Vue
+- 框架: React 18 + Vite
+- 语言: TypeScript
 - 包管理器: npm
+- UI组件库: Ant Design 5
 - 组件化开发，保持 UI 风格一致
-- API 调用统一封装（如 Axios）
-- 状态管理集中管理（如 Pinia / Redux）
-- 路由统一管理（如 Vue Router / React Router）
+- API 调用统一封装（Axios）
+- 状态管理集中管理（Zustand）
+- 路由统一管理（React Router 6）
 
 
 ## 后端规范

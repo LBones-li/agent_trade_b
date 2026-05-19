@@ -1,0 +1,130 @@
+import { useState, useEffect } from 'react'
+import { Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { Layout, Menu, Avatar, Dropdown, Switch, Typography, Space, theme } from 'antd'
+import {
+  DashboardOutlined,
+  ApartmentOutlined,
+  UserOutlined,
+  MessageOutlined,
+  BarChartOutlined,
+  SettingOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  LogoutOutlined,
+  BulbOutlined,
+  BulbFilled,
+} from '@ant-design/icons'
+import { useAuthStore } from '../stores/auth'
+import { useThemeStore } from '../stores/theme'
+
+const { Header, Sider, Content } = Layout
+const { Text } = Typography
+
+const menuItems = [
+  { key: '/dashboard', icon: <DashboardOutlined />, label: 'Dashboard' },
+  { key: '/workflows', icon: <ApartmentOutlined />, label: 'Workflows' },
+  { key: '/customers', icon: <UserOutlined />, label: 'Customers' },
+  { key: '/conversations', icon: <MessageOutlined />, label: 'Conversations' },
+  { key: '/analytics', icon: <BarChartOutlined />, label: 'Analytics' },
+  { key: '/settings', icon: <SettingOutlined />, label: 'Settings' },
+]
+
+export default function MainLayout() {
+  const [collapsed, setCollapsed] = useState(false)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const user = useAuthStore((s) => s.user)
+  const logout = useAuthStore((s) => s.logout)
+  const isDark = useThemeStore((s) => s.isDark)
+  const toggleTheme = useThemeStore((s) => s.toggleTheme)
+  const { token: themeToken } = theme.useToken()
+
+  useEffect(() => {
+    document.title = 'Trade AI Agent'
+  }, [])
+
+  const handleLogout = async () => {
+    await logout()
+    navigate('/login')
+  }
+
+  const userMenu = {
+    items: [
+      { key: 'profile', label: 'Profile', icon: <UserOutlined /> },
+      { type: 'divider' as const },
+      { key: 'logout', label: 'Logout', icon: <LogoutOutlined />, onClick: handleLogout },
+    ],
+  }
+
+  const selectedKey = '/' + (location.pathname.split('/')[1] || 'dashboard')
+
+  return (
+    <Layout style={{ minHeight: '100vh' }}>
+      <Sider
+        trigger={null}
+        collapsible
+        collapsed={collapsed}
+        width={250}
+        style={{
+          overflow: 'auto',
+          height: '100vh',
+          position: 'fixed',
+          left: 0,
+          top: 0,
+          bottom: 0,
+          background: isDark ? '#141414' : '#001529',
+        }}
+      >
+        <div style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Text strong style={{ color: '#fff', fontSize: collapsed ? 16 : 18, whiteSpace: 'nowrap' }}>
+            {collapsed ? 'TA' : 'Trade AI Agent'}
+          </Text>
+        </div>
+        <Menu
+          theme="dark"
+          mode="inline"
+          selectedKeys={[selectedKey]}
+          items={menuItems}
+          onClick={({ key }) => navigate(key)}
+          style={{ borderRight: 0 }}
+        />
+      </Sider>
+      <Layout style={{ marginLeft: collapsed ? 80 : 250, transition: 'margin-left 0.2s' }}>
+        <Header style={{
+          padding: '0 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          background: isDark ? '#1f1f1f' : '#fff',
+          borderBottom: `1px solid ${isDark ? '#303030' : '#f0f0f0'}`,
+        }}>
+          <div
+            style={{ cursor: 'pointer', fontSize: 18 }}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          </div>
+          <Space size="middle">
+            <Switch
+              checkedChildren={<BulbFilled />}
+              unCheckedChildren={<BulbOutlined />}
+              checked={isDark}
+              onChange={toggleTheme}
+            />
+            <Dropdown menu={userMenu} placement="bottomRight">
+              <Space style={{ cursor: 'pointer' }}>
+                <Avatar style={{ backgroundColor: themeToken.colorPrimary }}>
+                  {user?.username?.[0]?.toUpperCase() || 'U'}
+                </Avatar>
+                <Text>{user?.username || 'User'}</Text>
+              </Space>
+            </Dropdown>
+          </Space>
+        </Header>
+        <Content style={{ margin: 24, minHeight: 280 }}>
+          <Outlet />
+        </Content>
+      </Layout>
+    </Layout>
+  )
+}
