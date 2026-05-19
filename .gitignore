@@ -55,10 +55,13 @@ dist/
 .cache/
 .vuepress/dist/
 *.local
+*.tsbuildinfo
 
 # Frontend
 .env.local
 .env.*.local
+frontend/vite.config.js
+frontend/vite.config.d.ts
 
 # OS
 Thumbs.db
