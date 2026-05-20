@@ -6,6 +6,7 @@ from typing import List
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 
 from app.db import get_db
 from app.models.database import User, Customer, OutreachLog, Conversation, StatsDaily
@@ -221,7 +222,7 @@ def _get_or_create_stats(db: Session, user_id: int, date):
         try:
             db.commit()
             db.refresh(stats)
-        except Exception:
+        except IntegrityError:
             db.rollback()
             # Re-query in case of concurrent creation
             stats = db.query(StatsDaily).filter(
@@ -229,5 +230,7 @@ def _get_or_create_stats(db: Session, user_id: int, date):
                 StatsDaily.date >= date_start,
                 StatsDaily.date < date_start + timedelta(days=1)
             ).first()
+            if not stats:
+                raise
 
     return stats

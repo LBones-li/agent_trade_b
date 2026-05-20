@@ -18,8 +18,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   token: localStorage.getItem('access_token'),
   refreshToken: localStorage.getItem('refresh_token'),
   user: null,
-  get isAuthenticated() { return !!get().token },
-  get isAdmin() { return !!get().user?.isSuperuser },
+  isAuthenticated: !!localStorage.getItem('access_token'),
+  isAdmin: false,
 
   login: async (credentials) => {
     const data = await authApi.login(credentials)
@@ -27,7 +27,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const refresh = data.refresh_token
     localStorage.setItem('access_token', token)
     if (refresh) localStorage.setItem('refresh_token', refresh)
-    set({ token, refreshToken: refresh || null })
+    set({ token, refreshToken: refresh || null, isAuthenticated: true })
     await get().fetchUser()
   },
 
@@ -35,17 +35,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try { await authApi.logout() } catch {}
     localStorage.removeItem('access_token')
     localStorage.removeItem('refresh_token')
-    set({ token: null, refreshToken: null, user: null })
+    set({ token: null, refreshToken: null, user: null, isAuthenticated: false, isAdmin: false })
   },
 
   fetchUser: async () => {
     try {
       const user = await authApi.me()
-      set({ user })
+      set({ user, isAdmin: !!user.isSuperuser })
     } catch {
       localStorage.removeItem('access_token')
       localStorage.removeItem('refresh_token')
-      set({ token: null, refreshToken: null, user: null })
+      set({ token: null, refreshToken: null, user: null, isAuthenticated: false, isAdmin: false })
     }
   },
 
