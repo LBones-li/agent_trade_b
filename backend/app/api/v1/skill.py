@@ -4,9 +4,12 @@ Skill管理相关API
 from typing import Dict, Any
 from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
 
 from app.core.skill_base import SkillRegistry
 from app.core.context import ExecutionContext
+from app.db import get_db
+from app.models.skill_config import SkillConfig
 from app.schemas.skill import (
     SkillMetadataResponse, SkillListResponse,
     SkillExecuteRequest, SkillExecuteResponse,
@@ -17,15 +20,35 @@ from app.api.v1.auth import get_current_active_user
 
 router = APIRouter()
 
-# In-memory skill config and enabled state (per-session)
-_skill_configs: Dict[str, Dict[str, Any]] = {}
-_skill_enabled: Dict[str, bool] = {}
+
+def _get_or_create_config(db: Session, skill_name: str, user_id: int) -> SkillConfig:
+    """Get or create skill config for a user"""
+    config = db.query(SkillConfig).filter(
+        SkillConfig.skill_name == skill_name,
+        SkillConfig.user_id == user_id
+    ).first()
+
+    if not config:
+        skill_class = SkillRegistry.get(skill_name)
+        default_config = skill_class.default_config if skill_class else {}
+        config = SkillConfig(
+            skill_name=skill_name,
+            user_id=user_id,
+            enabled=True,
+            config=default_config
+        )
+        db.add(config)
+        db.commit()
+        db.refresh(config)
+
+    return config
 
 
 @router.get("", response_model=SkillListResponse)
 async def list_skills(
     category: str = None,
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """列出所有可用的Skills"""
     skills = SkillRegistry.list_all()
@@ -39,9 +62,16 @@ async def list_skills(
             if skill_class.category == category
         }
 
+    # Get user's skill configs for enabled status
+    user_configs = {
+        c.skill_name: c
+        for c in db.query(SkillConfig).filter(SkillConfig.user_id == current_user.id).all()
+    }
+
     # Build response
     skill_metadata = []
     for name, skill_class in skills.items():
+        user_config = user_configs.get(name)
         skill_metadata.append({
             "name": skill_class.name,
             "display_name": skill_class.display_name,
@@ -53,6 +83,7 @@ async def list_skills(
             "output_schema": skill_class.output_schema,
             "timeout": skill_class.timeout,
             "retry_count": skill_class.retry_count,
+            "enabled": user_config.enabled if user_config else True,
         })
 
     return SkillListResponse(
@@ -76,13 +107,16 @@ async def list_categories(
 @router.get("/{skill_name}", response_model=SkillMetadataResponse)
 async def get_skill(
     skill_name: str,
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """获取Skill详情"""
     skill_class = SkillRegistry.get(skill_name)
 
     if not skill_class:
         raise HTTPException(status_code=404, detail=f"Skill '{skill_name}' not found")
+
+    user_config = _get_or_create_config(db, skill_name, current_user.id)
 
     return {
         "name": skill_class.name,
@@ -95,6 +129,7 @@ async def get_skill(
         "output_schema": skill_class.output_schema,
         "timeout": skill_class.timeout,
         "retry_count": skill_class.retry_count,
+        "enabled": user_config.enabled,
     }
 
 
@@ -102,7 +137,8 @@ async def get_skill(
 async def execute_skill(
     skill_name: str,
     request: SkillExecuteRequest,
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """执行Skill"""
     skill_class = SkillRegistry.get(skill_name)
@@ -110,11 +146,12 @@ async def execute_skill(
         raise HTTPException(status_code=404, detail=f"Skill '{skill_name}' not found")
 
     # Check if skill is enabled
-    if not _skill_enabled.get(skill_name, True):
+    user_config = _get_or_create_config(db, skill_name, current_user.id)
+    if not user_config.enabled:
         raise HTTPException(status_code=400, detail=f"Skill '{skill_name}' is disabled")
 
-    # Create skill instance with config
-    config = request.config or _skill_configs.get(skill_name, {})
+    # Create skill instance with config (request config overrides saved config)
+    config = request.config or user_config.config or {}
     skill = SkillRegistry.create_instance(skill_name, config)
 
     # Create execution context
@@ -145,17 +182,20 @@ async def execute_skill(
 @router.get("/{skill_name}/config", response_model=SkillStatusResponse)
 async def get_skill_config(
     skill_name: str,
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """获取Skill配置"""
     skill_class = SkillRegistry.get(skill_name)
     if not skill_class:
         raise HTTPException(status_code=404, detail=f"Skill '{skill_name}' not found")
 
+    user_config = _get_or_create_config(db, skill_name, current_user.id)
+
     return SkillStatusResponse(
         name=skill_name,
-        enabled=_skill_enabled.get(skill_name, True),
-        config=_skill_configs.get(skill_name, skill_class.default_config)
+        enabled=user_config.enabled,
+        config=user_config.config or skill_class.default_config
     )
 
 
@@ -163,33 +203,40 @@ async def get_skill_config(
 async def update_skill_config(
     skill_name: str,
     update: SkillConfigUpdate,
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """更新Skill配置"""
     skill_class = SkillRegistry.get(skill_name)
     if not skill_class:
         raise HTTPException(status_code=404, detail=f"Skill '{skill_name}' not found")
 
-    _skill_configs[skill_name] = update.config
+    user_config = _get_or_create_config(db, skill_name, current_user.id)
+    user_config.config = update.config
+    db.commit()
+    db.refresh(user_config)
 
     return SkillStatusResponse(
         name=skill_name,
-        enabled=_skill_enabled.get(skill_name, True),
-        config=update.config
+        enabled=user_config.enabled,
+        config=user_config.config
     )
 
 
 @router.post("/{skill_name}/enable")
 async def enable_skill(
     skill_name: str,
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """启用Skill"""
     skill_class = SkillRegistry.get(skill_name)
     if not skill_class:
         raise HTTPException(status_code=404, detail=f"Skill '{skill_name}' not found")
 
-    _skill_enabled[skill_name] = True
+    user_config = _get_or_create_config(db, skill_name, current_user.id)
+    user_config.enabled = True
+    db.commit()
 
     return {"message": f"Skill '{skill_name}' enabled", "enabled": True}
 
@@ -197,13 +244,16 @@ async def enable_skill(
 @router.post("/{skill_name}/disable")
 async def disable_skill(
     skill_name: str,
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """禁用Skill"""
     skill_class = SkillRegistry.get(skill_name)
     if not skill_class:
         raise HTTPException(status_code=404, detail=f"Skill '{skill_name}' not found")
 
-    _skill_enabled[skill_name] = False
+    user_config = _get_or_create_config(db, skill_name, current_user.id)
+    user_config.enabled = False
+    db.commit()
 
     return {"message": f"Skill '{skill_name}' disabled", "enabled": False}

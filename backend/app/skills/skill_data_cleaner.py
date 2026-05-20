@@ -569,4 +569,4 @@ class DataCleanerSkill(BaseSkill):
             output_path = output_path.replace(".xlsx", ".json")
             df_ordered.to_json(output_path, orient="records", indent=2)
 
-        return output_file
+        return output_path

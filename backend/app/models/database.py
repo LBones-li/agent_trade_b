@@ -16,11 +16,12 @@ from app.models.template import Template
 from app.models.task import TaskQueue
 from app.models.audit import AuditLog
 from app.models.stats import StatsDaily
+from app.models.skill_config import SkillConfig
 
 __all__ = [
     "WorkflowStatus", "ExecutionStatus", "OutreachStatus",
     "ConversationStatus", "TaskStatus", "IntentLevel",
     "User", "Workflow", "WorkflowExecution", "Customer",
     "Conversation", "Message", "OutreachLog", "Account",
-    "Template", "TaskQueue", "AuditLog", "StatsDaily",
+    "Template", "TaskQueue", "AuditLog", "StatsDaily", "SkillConfig",
 ]
