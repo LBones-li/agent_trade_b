@@ -3,8 +3,9 @@
 """
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
-from datetime import datetime
+import json
 
 from app.db import get_db
 from app.models import database as models
@@ -14,6 +15,7 @@ from app.models.schemas import (
 )
 from app.core.agent import get_agent
 from app.core.workflow_engine import WorkflowDefinition, StepDefinition, Transition
+from app.services.workflow_service import WorkflowService
 from app.api.v1.auth import get_current_active_user
 
 router = APIRouter()
@@ -26,15 +28,7 @@ async def list_workflows(
     db: Session = Depends(get_db)
 ):
     """列出所有工作流"""
-    query = db.query(models.Workflow).filter(
-        models.Workflow.user_id == current_user.id
-    )
-
-    if status:
-        query = query.filter(models.Workflow.status == status)
-
-    workflows = query.all()
-    return workflows
+    return WorkflowService.list_workflows(db, current_user.id, status)
 
 
 @router.post("", response_model=WorkflowResponse)
@@ -78,20 +72,17 @@ async def create_workflow(
         variables=workflow.variables,
     )
 
-    # Create database record
-    db_workflow = models.Workflow(
+    db_workflow = WorkflowService.create_workflow(
+        db,
+        user_id=current_user.id,
         name=workflow.name,
         description=workflow.description,
         status=models.WorkflowStatus.DRAFT,
         config_json=definition.to_dict(),
         variables=workflow.variables,
         tags=workflow.tags,
-        user_id=current_user.id,
         version=workflow.version,
     )
-    db.add(db_workflow)
-    db.commit()
-    db.refresh(db_workflow)
 
     # Register in agent
     agent = get_agent()
@@ -107,14 +98,9 @@ async def get_workflow(
     db: Session = Depends(get_db)
 ):
     """获取工作流详情"""
-    workflow = db.query(models.Workflow).filter(
-        models.Workflow.id == workflow_id,
-        models.Workflow.user_id == current_user.id
-    ).first()
-
+    workflow = WorkflowService.get_workflow(db, workflow_id, current_user.id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
-
     return workflow
 
 
@@ -126,20 +112,11 @@ async def update_workflow(
     db: Session = Depends(get_db)
 ):
     """更新工作流"""
-    workflow = db.query(models.Workflow).filter(
-        models.Workflow.id == workflow_id,
-        models.Workflow.user_id == current_user.id
-    ).first()
-
+    workflow = WorkflowService.get_workflow(db, workflow_id, current_user.id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    # Update fields
     update_data = workflow_update.model_dump(exclude_unset=True)
-    for key, value in update_data.items():
-        if key in ["steps", "transitions", "variables"]:
-            continue  # Handle separately
-        setattr(workflow, key, value)
 
     # Rebuild definition if steps or transitions changed
     if "steps" in update_data or "transitions" in update_data:
@@ -148,7 +125,7 @@ async def update_workflow(
         transitions_data = update_data.get("transitions", current_config.get("transitions", []))
 
         steps = [
-            models.WorkflowStep(
+            StepDefinition(
                 name=s["name"],
                 skill_name=s["skill_name"],
                 config=s.get("config", {}),
@@ -163,7 +140,7 @@ async def update_workflow(
         ]
 
         transitions = [
-            models.WorkflowTransition(
+            Transition(
                 from_step=t["from_step"],
                 to_step=t["to_step"],
                 condition=t.get("condition"),
@@ -177,17 +154,21 @@ async def update_workflow(
             version=workflow.version,
             steps=steps,
             transitions=transitions,
-            variables=workflow_update.get("variables", current_config.get("variables", {})),
+            variables=update_data.get("variables", current_config.get("variables", {})),
         )
 
-        workflow.config_json = definition.to_dict()
+        update_data["config_json"] = definition.to_dict()
 
-    db.commit()
-    db.refresh(workflow)
+    # Remove nested objects that aren't direct model fields
+    for key in ["steps", "transitions"]:
+        update_data.pop(key, None)
 
-    # Update in agent
-    agent = get_agent()
-    agent.register_workflow(definition)
+    try:
+        workflow = WorkflowService.update_workflow(
+            db, workflow_id, current_user.id, **update_data
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
     return workflow
 
@@ -199,16 +180,8 @@ async def delete_workflow(
     db: Session = Depends(get_db)
 ):
     """删除工作流"""
-    workflow = db.query(models.Workflow).filter(
-        models.Workflow.id == workflow_id,
-        models.Workflow.user_id == current_user.id
-    ).first()
-
-    if not workflow:
+    if not WorkflowService.delete_workflow(db, workflow_id, current_user.id):
         raise HTTPException(status_code=404, detail="Workflow not found")
-
-    db.delete(workflow)
-    db.commit()
 
     return {"message": "Workflow deleted"}
 
@@ -221,41 +194,26 @@ async def execute_workflow(
     db: Session = Depends(get_db)
 ):
     """执行工作流"""
-    workflow = db.query(models.Workflow).filter(
-        models.Workflow.id == workflow_id,
-        models.Workflow.user_id == current_user.id
-    ).first()
-
+    workflow = WorkflowService.get_workflow(db, workflow_id, current_user.id)
     if not workflow:
         raise HTTPException(status_code=404, detail="Workflow not found")
 
-    # Get agent and execute
+    # Create execution record
+    execution = WorkflowService.create_execution(db, workflow_id, request.input_data)
+
     agent = get_agent()
 
     async def execution_generator():
-        import json
-
-        execution_id = None
-        results = []
-
         try:
             async for update in agent.execute_workflow(
                 workflow.name,
                 request.input_data,
                 current_user.id
             ):
-                if update.get("type") == "started":
-                    execution_id = update.get("execution_id")
-
-                results.append(update)
-
-                # For SSE-like response
                 yield f"data: {json.dumps(update)}\n\n"
-
         except Exception as e:
             yield f"data: {json.dumps({'type': 'error', 'error': str(e)})}\n\n"
 
-    from fastapi.responses import StreamingResponse
     return StreamingResponse(
         execution_generator(),
         media_type="text/event-stream"
@@ -265,15 +223,13 @@ async def execute_workflow(
 @router.get("/executions/{execution_id}", response_model=ExecutionResponse)
 async def get_execution(
     execution_id: str,
-    current_user: models.User = Depends(get_current_active_user)
+    current_user: models.User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """获取执行状态"""
-    agent = get_agent()
-    execution = agent.get_execution_status(execution_id)
-
+    execution = WorkflowService.get_execution(db, execution_id)
     if not execution:
         raise HTTPException(status_code=404, detail="Execution not found")
-
     return execution
 
 
@@ -285,14 +241,7 @@ async def interrupt_execution(
 ):
     """中断/接管执行"""
     agent = get_agent()
-
-    result = await agent.handle_interrupt(
-        execution_id,
-        request.action,
-        request.data
-    )
-
-    return result
+    return await agent.handle_interrupt(execution_id, request.action, request.data)
 
 
 @router.post("/executions/{execution_id}/pause")
@@ -303,7 +252,6 @@ async def pause_execution(
     """暂停执行"""
     agent = get_agent()
     agent.pause_execution(execution_id)
-
     return {"message": "Execution paused"}
 
 
@@ -315,7 +263,6 @@ async def resume_execution(
     """恢复执行"""
     agent = get_agent()
     agent.resume_execution(execution_id)
-
     return {"message": "Execution resumed"}
 
 
@@ -327,5 +274,4 @@ async def cancel_execution(
     """取消执行"""
     agent = get_agent()
     agent.cancel_execution(execution_id)
-
     return {"message": "Execution cancelled"}

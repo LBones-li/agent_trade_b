@@ -5,54 +5,74 @@ from typing import List, Optional, Dict, Any
 from sqlalchemy.orm import Session
 
 from app.models.workflow import Workflow, WorkflowExecution
-from app.models.base import WorkflowStatus
-from app.core.exceptions import NotFoundException, ValidationException
+from app.models.base import WorkflowStatus, ExecutionStatus
 
 
 class WorkflowService:
+    """工作流业务逻辑服务"""
+
     @staticmethod
-    def list_workflows(db: Session, user_id: int, status: str = None) -> List[Workflow]:
+    def list_workflows(
+        db: Session,
+        user_id: int,
+        status: Optional[str] = None
+    ) -> List[Workflow]:
+        """列出工作流"""
         query = db.query(Workflow).filter(Workflow.user_id == user_id)
         if status:
             query = query.filter(Workflow.status == status)
         return query.order_by(Workflow.created_at.desc()).all()
 
     @staticmethod
-    def get_workflow(db: Session, workflow_id: str, user_id: int) -> Workflow:
-        workflow = db.query(Workflow).filter(
+    def get_workflow(db: Session, workflow_id: str, user_id: int) -> Optional[Workflow]:
+        """获取工作流"""
+        return db.query(Workflow).filter(
             Workflow.id == workflow_id,
             Workflow.user_id == user_id,
         ).first()
-        if not workflow:
-            raise NotFoundException("Workflow", workflow_id)
-        return workflow
 
     @staticmethod
-    def create_workflow(db: Session, user_id: int, data: dict) -> Workflow:
-        workflow = Workflow(user_id=user_id, **data)
+    def create_workflow(db: Session, user_id: int, **kwargs) -> Workflow:
+        """创建工作流"""
+        workflow = Workflow(user_id=user_id, **kwargs)
         db.add(workflow)
         db.commit()
         db.refresh(workflow)
         return workflow
 
     @staticmethod
-    def update_workflow(db: Session, workflow_id: str, user_id: int, data: dict) -> Workflow:
+    def update_workflow(db: Session, workflow_id: str, user_id: int, **kwargs) -> Workflow:
+        """更新工作流"""
         workflow = WorkflowService.get_workflow(db, workflow_id, user_id)
-        for key, value in data.items():
+        if not workflow:
+            raise ValueError(f"Workflow {workflow_id} not found")
+
+        for key, value in kwargs.items():
             if value is not None:
                 setattr(workflow, key, value)
+
         db.commit()
         db.refresh(workflow)
         return workflow
 
     @staticmethod
-    def delete_workflow(db: Session, workflow_id: str, user_id: int):
+    def delete_workflow(db: Session, workflow_id: str, user_id: int) -> bool:
+        """删除工作流"""
         workflow = WorkflowService.get_workflow(db, workflow_id, user_id)
+        if not workflow:
+            return False
+
         db.delete(workflow)
         db.commit()
+        return True
 
     @staticmethod
-    def list_executions(db: Session, workflow_id: str = None, status: str = None) -> List[WorkflowExecution]:
+    def list_executions(
+        db: Session,
+        workflow_id: Optional[str] = None,
+        status: Optional[str] = None
+    ) -> List[WorkflowExecution]:
+        """列出执行记录"""
         query = db.query(WorkflowExecution)
         if workflow_id:
             query = query.filter(WorkflowExecution.workflow_id == workflow_id)
@@ -61,8 +81,49 @@ class WorkflowService:
         return query.order_by(WorkflowExecution.started_at.desc()).all()
 
     @staticmethod
-    def get_execution(db: Session, execution_id: str) -> WorkflowExecution:
-        execution = db.query(WorkflowExecution).filter(WorkflowExecution.id == execution_id).first()
+    def get_execution(db: Session, execution_id: str) -> Optional[WorkflowExecution]:
+        """获取执行记录"""
+        return db.query(WorkflowExecution).filter(
+            WorkflowExecution.id == execution_id
+        ).first()
+
+    @staticmethod
+    def create_execution(
+        db: Session,
+        workflow_id: str,
+        input_data: Optional[Dict] = None
+    ) -> WorkflowExecution:
+        """创建执行记录"""
+        execution = WorkflowExecution(
+            workflow_id=workflow_id,
+            status=ExecutionStatus.PENDING,
+            input_data=input_data or {}
+        )
+        db.add(execution)
+        db.commit()
+        db.refresh(execution)
+        return execution
+
+    @staticmethod
+    def update_execution_status(
+        db: Session,
+        execution_id: str,
+        status: str,
+        **kwargs
+    ) -> WorkflowExecution:
+        """更新执行状态"""
+        execution = db.query(WorkflowExecution).filter(
+            WorkflowExecution.id == execution_id
+        ).first()
+
         if not execution:
-            raise NotFoundException("Execution", execution_id)
+            raise ValueError(f"Execution {execution_id} not found")
+
+        execution.status = status
+        for key, value in kwargs.items():
+            if hasattr(execution, key):
+                setattr(execution, key, value)
+
+        db.commit()
+        db.refresh(execution)
         return execution
