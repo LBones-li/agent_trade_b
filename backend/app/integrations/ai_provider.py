@@ -257,7 +257,7 @@ class OpenAIProvider(AIProvider):
     def __init__(self):
         self.api_key = settings.OPENAI_API_KEY
         self.api_base = settings.OPENAI_API_BASE or "https://api.openai.com/v1"
-        self.model = "gpt-3.5-turbo"
+        self.model = settings.AI_MODEL or "gpt-3.5-turbo"
 
     async def chat_completion(self, messages: List[Dict[str, str]]) -> str:
         """Chat completion"""

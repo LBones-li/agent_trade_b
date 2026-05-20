@@ -55,10 +55,17 @@ dist/
 .cache/
 .vuepress/dist/
 *.local
+*.tsbuildinfo
 
 # Frontend
 .env.local
 .env.*.local
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# Playwright browsers (project-local)
+.playwright-browsers/
+test-results/
 
 # OS
 Thumbs.db

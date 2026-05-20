@@ -38,10 +38,11 @@ export interface WorkflowCreate {
   name: string
   description?: string
   version?: string
-  steps: any[]
-  transitions: any[]
+  steps?: any[]
+  transitions?: any[]
   variables?: Record<string, any>
   tags?: string[]
+  [key: string]: any
 }
 
 export interface WorkflowUpdate {
@@ -53,6 +54,8 @@ export interface WorkflowUpdate {
   variables?: Record<string, any>
   tags?: string[]
   timeout?: number
+  configJson?: string
+  [key: string]: any
   retryStrategy?: string
   maxRetries?: number
 }

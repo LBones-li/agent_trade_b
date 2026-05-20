@@ -1,0 +1,54 @@
+import { useEffect } from 'react'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import { useAuthStore } from './stores/auth'
+import { useThemeStore } from './stores/theme'
+import MainLayout from './layouts/MainLayout'
+import Login from './views/Login'
+import Dashboard from './views/Dashboard'
+import Workflows from './views/Workflows'
+import WorkflowEditor from './views/WorkflowEditor'
+import Customers from './views/Customers'
+import CustomerDetail from './views/CustomerDetail'
+import Conversations from './views/Conversations'
+import ConversationDetail from './views/ConversationDetail'
+import Analytics from './views/Analytics'
+import Settings from './views/Settings'
+
+function RequireAuth({ children }: { children: React.ReactNode }) {
+  const isAuthenticated = useAuthStore((s) => !!s.token)
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  return <>{children}</>
+}
+
+function GuestOnly({ children }: { children: React.ReactNode }) {
+  const isAuthenticated = useAuthStore((s) => !!s.token)
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />
+  return <>{children}</>
+}
+
+export default function App() {
+  const initialize = useThemeStore((s) => s.initialize)
+
+  useEffect(() => {
+    initialize()
+  }, [initialize])
+
+  return (
+    <Routes>
+      <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
+      <Route path="/" element={<RequireAuth><MainLayout /></RequireAuth>}>
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="workflows" element={<Workflows />} />
+        <Route path="workflows/:id" element={<WorkflowEditor />} />
+        <Route path="customers" element={<Customers />} />
+        <Route path="customers/:id" element={<CustomerDetail />} />
+        <Route path="conversations" element={<Conversations />} />
+        <Route path="conversations/:id" element={<ConversationDetail />} />
+        <Route path="analytics" element={<Analytics />} />
+        <Route path="settings" element={<Settings />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  )
+}

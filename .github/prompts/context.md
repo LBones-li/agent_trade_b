@@ -8,10 +8,9 @@
 ### 检测到的语言
 - Python
 - TypeScript
-- Vue
 
 ### 检测到的框架
-- Vue
+- React
 - Python (pip)
 
 ### 构建工具
@@ -45,10 +44,11 @@ Eric_Frank-main/
 
 ### 前端规范
 
-- 框架: Vite
+- 框架: React 18 + Vite
 - 组件化开发，保持风格一致
-- API 调用统一封装
-- 状态管理集中管理
+- API 调用统一封装（Axios）
+- 状态管理集中管理（Zustand）
+- 路由统一管理（React Router 6）
 
 
 ### 后端规范

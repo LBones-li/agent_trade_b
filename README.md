@@ -36,11 +36,12 @@
 - 通义千问/文心一言 - AI模型
 
 ### 前端
-- Vue 3 - 前端框架
+- React 18 - 前端框架
 - TypeScript - 类型安全
 - Vite - 构建工具
-- Element Plus - UI组件库
-- Pinia - 状态管理
+- Ant Design 5 - UI组件库
+- Zustand - 状态管理
+- React Router 6 - 路由管理
 - ECharts - 数据可视化
 
 ### 部署
@@ -68,7 +69,7 @@ trade-ai-agent/
 │   │   ├── api/                     # API调用
 │   │   ├── components/              # 组件
 │   │   ├── views/                   # 页面
-│   │   ├── stores/                  # Pinia状态管理
+│   │   ├── stores/                  # Zustand状态管理
 │   │   └── types/                   # TypeScript类型
 ├── docker-compose.yml
 ├── Dockerfile

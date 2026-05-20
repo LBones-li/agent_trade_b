@@ -4,6 +4,7 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
+from sqlalchemy import func
 
 from app.db import get_db
 from app.models.database import User, Customer
@@ -220,3 +221,46 @@ async def remove_tags(
     db.commit()
 
     return {"tags": new_tags}
+
+
+@router.get("/stats/overview")
+async def get_customer_stats(
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """获取客户统计概览"""
+    total = db.query(func.count(Customer.id)).scalar()
+
+    # By platform
+    by_platform = db.query(
+        Customer.platform,
+        func.count(Customer.id).label("count")
+    ).group_by(Customer.platform).all()
+
+    # By country (top 10)
+    by_country = db.query(
+        Customer.country,
+        func.count(Customer.id).label("count")
+    ).group_by(Customer.country).order_by(
+        func.count(Customer.id).desc()
+    ).limit(10).all()
+
+    # By status
+    by_status = db.query(
+        Customer.status,
+        func.count(Customer.id).label("count")
+    ).group_by(Customer.status).all()
+
+    # By intent level
+    by_intent = db.query(
+        Customer.intent_level,
+        func.count(Customer.id).label("count")
+    ).group_by(Customer.intent_level).all()
+
+    return {
+        "total": total,
+        "by_platform": {p.platform: p.count for p in by_platform},
+        "by_country": [{"country": c.country or "Unknown", "count": c.count} for c in by_country],
+        "by_status": {s.status: s.count for s in by_status},
+        "by_intent": {i.intent_level or "unknown": i.count for i in by_intent},
+    }

@@ -1,23 +1,9 @@
 import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import AutoImport from 'unplugin-auto-import/vite'
-import Components from 'unplugin-vue-components/vite'
-import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
 
 export default defineConfig({
-  plugins: [
-    vue(),
-    AutoImport({
-      imports: ['vue', 'vue-router', 'pinia', '@vueuse/core'],
-      dts: 'src/types/auto-imports.d.ts',
-      resolvers: [ElementPlusResolver()],
-    }),
-    Components({
-      dts: 'src/types/components.d.ts',
-      resolvers: [ElementPlusResolver()],
-    }),
-  ],
+  plugins: [react()],
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),
@@ -39,9 +25,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'element-plus': ['element-plus'],
+          'antd': ['antd', '@ant-design/icons'],
           'echarts': ['echarts'],
-          'vue-vendor': ['vue', 'vue-router', 'pinia'],
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
         },
       },
     },
