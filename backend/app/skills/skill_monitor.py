@@ -15,6 +15,12 @@ from app.core.context import ExecutionContext
 from app.config import settings
 
 
+def _get_db_session():
+    """Create a new DB session for skill use"""
+    from app.db import SessionLocal
+    return SessionLocal()
+
+
 @register_skill
 class MonitorSkill(BaseSkill):
     """
@@ -140,33 +146,56 @@ class MonitorSkill(BaseSkill):
         limit: int,
         time_range: str,
     ) -> Dict[str, Any]:
-        """Get workflow execution status"""
-        # In production, this would query the database
-        return {
-            "total": 10,
-            "running": 2,
-            "completed": 6,
-            "failed": 1,
-            "paused": 1,
-            "executions": [
-                {
-                    "id": "exec_001",
-                    "workflow_name": "outreach_workflow",
-                    "status": "running",
-                    "current_step": "send_messages",
-                    "started_at": (datetime.utcnow() - timedelta(minutes=5)).isoformat(),
-                    "progress": 60
-                },
-                {
-                    "id": "exec_002",
-                    "workflow_name": "lead_generation",
-                    "status": "failed",
-                    "error": "Rate limit exceeded",
-                    "started_at": (datetime.utcnow() - timedelta(minutes=30)).isoformat(),
-                    "finished_at": (datetime.utcnow() - timedelta(minutes=25)).isoformat()
-                }
-            ]
-        }
+        """Get workflow execution status from database"""
+        from app.models.workflow import WorkflowExecution, Workflow
+        from app.models.base import ExecutionStatus
+
+        db = _get_db_session()
+        try:
+            query = db.query(WorkflowExecution)
+
+            # Apply time range filter
+            if time_range == "today":
+                query = query.filter(WorkflowExecution.started_at >= datetime.utcnow().date())
+            elif time_range == "week":
+                query = query.filter(WorkflowExecution.started_at >= datetime.utcnow() - timedelta(days=7))
+            elif time_range == "month":
+                query = query.filter(WorkflowExecution.started_at >= datetime.utcnow() - timedelta(days=30))
+
+            # Apply status filter
+            if filters.get("status"):
+                query = query.filter(WorkflowExecution.status == filters["status"])
+
+            executions = query.order_by(WorkflowExecution.started_at.desc()).limit(limit).all()
+
+            # Count by status
+            all_execs = db.query(WorkflowExecution).all()
+            running = sum(1 for e in all_execs if e.status == ExecutionStatus.RUNNING)
+            completed = sum(1 for e in all_execs if e.status == ExecutionStatus.COMPLETED)
+            failed = sum(1 for e in all_execs if e.status == ExecutionStatus.FAILED)
+            paused = sum(1 for e in all_execs if e.status == ExecutionStatus.PAUSED)
+
+            return {
+                "total": len(all_execs),
+                "running": running,
+                "completed": completed,
+                "failed": failed,
+                "paused": paused,
+                "executions": [
+                    {
+                        "id": str(e.id),
+                        "workflow_name": e.workflow.name if e.workflow else "unknown",
+                        "status": e.status.value if e.status else "unknown",
+                        "current_step": e.current_step,
+                        "started_at": e.started_at.isoformat() if e.started_at else None,
+                        "finished_at": e.finished_at.isoformat() if e.finished_at else None,
+                        "error": e.error_msg,
+                    }
+                    for e in executions
+                ]
+            }
+        finally:
+            db.close()
 
     async def _get_conversation_list(
         self,
@@ -175,39 +204,56 @@ class MonitorSkill(BaseSkill):
         limit: int,
         time_range: str,
     ) -> Dict[str, Any]:
-        """Get conversation list"""
-        # In production, this would query the database
-        return {
-            "total": 25,
-            "active": 18,
-            "awaiting_reply": 7,
-            "high_intent": 5,
-            "conversations": [
-                {
-                    "id": "conv_001",
-                    "customer_id": 1,
-                    "customer_name": "@brand123",
-                    "platform": "email",
-                    "status": "active",
-                    "last_message": "What's your pricing for bulk orders?",
-                    "last_message_at": (datetime.utcnow() - timedelta(minutes=2)).isoformat(),
-                    "intent_level": "high",
-                    "ai_handled": True
-                },
-                {
-                    "id": "conv_002",
-                    "customer_id": 2,
-                    "customer_name": "@retailer456",
-                    "platform": "whatsapp",
-                    "status": "active",
-                    "last_message": "I need samples asap",
-                    "last_message_at": (datetime.utcnow() - timedelta(minutes=15)).isoformat(),
-                    "intent_level": "very_high",
-                    "ai_handled": False,
-                    "should_takeover": True
-                }
-            ]
-        }
+        """Get conversation list from database"""
+        from app.models.conversation import Conversation
+        from app.models.customer import Customer
+        from app.models.base import ConversationStatus
+
+        db = _get_db_session()
+        try:
+            query = db.query(Conversation)
+
+            # Apply time range filter
+            if time_range == "today":
+                query = query.filter(Conversation.created_at >= datetime.utcnow().date())
+            elif time_range == "week":
+                query = query.filter(Conversation.created_at >= datetime.utcnow() - timedelta(days=7))
+            elif time_range == "month":
+                query = query.filter(Conversation.created_at >= datetime.utcnow() - timedelta(days=30))
+
+            # Apply platform filter
+            if filters.get("platform"):
+                query = query.filter(Conversation.platform == filters["platform"])
+
+            conversations = query.order_by(Conversation.updated_at.desc()).limit(limit).all()
+
+            # Count by status
+            all_convs = db.query(Conversation).all()
+            active = sum(1 for c in all_convs if c.status == ConversationStatus.ACTIVE)
+            high_intent = sum(1 for c in all_convs if c.current_intent in ("high", "very_high"))
+
+            return {
+                "total": len(all_convs),
+                "active": active,
+                "high_intent": high_intent,
+                "conversations": [
+                    {
+                        "id": str(c.id),
+                        "customer_id": c.customer_id,
+                        "customer_name": c.customer.username if c.customer else "unknown",
+                        "platform": c.platform,
+                        "status": c.status.value if c.status else "unknown",
+                        "last_message": c.last_message[:100] if c.last_message else None,
+                        "last_message_at": c.last_message_at.isoformat() if c.last_message_at else None,
+                        "intent_level": c.current_intent,
+                        "ai_handled": c.ai_handled,
+                        "manual_takeover": c.manual_takeover,
+                    }
+                    for c in conversations
+                ]
+            }
+        finally:
+            db.close()
 
     async def _get_customer_list(
         self,
@@ -216,62 +262,125 @@ class MonitorSkill(BaseSkill):
         limit: int,
         time_range: str,
     ) -> Dict[str, Any]:
-        """Get customer list"""
-        # In production, this would query the database
-        return {
-            "total": 150,
-            "new": 30,
-            "contacted": 80,
-            "engaged": 25,
-            "converted": 10,
-            "lost": 5,
-            "customers": [
-                {
-                    "id": 1,
-                    "username": "@brand123",
-                    "platform": "tiktok",
-                    "email": "contact@brand.com",
-                    "country": "US",
-                    "follower_count": 50000,
-                    "status": "engaged",
-                    "intent_level": "high",
-                    "last_contacted": (datetime.utcnow() - timedelta(hours=1)).isoformat()
-                }
-            ]
-        }
+        """Get customer list from database"""
+        from app.models.customer import Customer
+
+        db = _get_db_session()
+        try:
+            query = db.query(Customer)
+
+            # Apply time range filter
+            if time_range == "today":
+                query = query.filter(Customer.created_at >= datetime.utcnow().date())
+            elif time_range == "week":
+                query = query.filter(Customer.created_at >= datetime.utcnow() - timedelta(days=7))
+            elif time_range == "month":
+                query = query.filter(Customer.created_at >= datetime.utcnow() - timedelta(days=30))
+
+            # Apply filters
+            if filters.get("platform"):
+                query = query.filter(Customer.platform == filters["platform"])
+            if filters.get("status"):
+                query = query.filter(Customer.status == filters["status"])
+
+            customers = query.order_by(Customer.updated_at.desc()).limit(limit).all()
+
+            # Count by status
+            all_customers = db.query(Customer).all()
+            status_counts = {}
+            for c in all_customers:
+                s = c.status.value if c.status else "unknown"
+                status_counts[s] = status_counts.get(s, 0) + 1
+
+            return {
+                "total": len(all_customers),
+                "new": status_counts.get("new", 0),
+                "contacted": status_counts.get("contacted", 0),
+                "engaged": status_counts.get("engaged", 0),
+                "converted": status_counts.get("converted", 0),
+                "lost": status_counts.get("lost", 0),
+                "customers": [
+                    {
+                        "id": c.id,
+                        "username": c.username,
+                        "platform": c.platform,
+                        "email": c.email,
+                        "country": c.country,
+                        "follower_count": c.follower_count,
+                        "status": c.status.value if c.status else "unknown",
+                        "intent_level": c.intent_level.value if c.intent_level else None,
+                        "last_contacted": c.last_contacted_at.isoformat() if c.last_contacted_at else None,
+                    }
+                    for c in customers
+                ]
+            }
+        finally:
+            db.close()
 
     async def _get_dashboard(
         self,
         context: ExecutionContext,
         time_range: str,
     ) -> Dict[str, Any]:
-        """Get dashboard summary"""
-        # In production, this would aggregate data
-        return {
-            "summary": {
-                "customers_found": 100,
-                "messages_sent": 80,
-                "emails_opened": 45,
-                "replies_received": 15,
-                "conversions": 3
-            },
-            "conversion_rate": 0.03,
-            "avg_response_time": 2.5,  # hours
-            "active_conversations": 18,
-            "high_intent_leads": 5,
-            "recent_activity": [
-                {
-                    "type": "message_sent",
-                    "description": "Email sent to @brand123",
-                    "time": (datetime.utcnow() - timedelta(minutes=5)).isoformat()
+        """Get dashboard summary from database"""
+        from app.models.customer import Customer
+        from app.models.conversation import Conversation
+        from app.models.outreach import OutreachLog
+        from app.models.stats import StatsDaily
+        from sqlalchemy import func
+
+        db = _get_db_session()
+        try:
+            # Time range filter
+            if time_range == "today":
+                since = datetime.utcnow().date()
+            elif time_range == "week":
+                since = datetime.utcnow() - timedelta(days=7)
+            elif time_range == "month":
+                since = datetime.utcnow() - timedelta(days=30)
+            else:
+                since = None
+
+            # Customer stats
+            customer_query = db.query(Customer)
+            if since:
+                customer_query = customer_query.filter(Customer.created_at >= since)
+            customers_found = customer_query.count()
+
+            # Conversation stats
+            conv_query = db.query(Conversation)
+            if since:
+                conv_query = conv_query.filter(Conversation.created_at >= since)
+            active_conversations = db.query(Conversation).filter(Conversation.status == "active").count()
+            high_intent_leads = db.query(Conversation).filter(
+                Conversation.current_intent.in_(["high", "very_high"])
+            ).count()
+
+            # Outreach stats
+            outreach_query = db.query(OutreachLog)
+            if since:
+                outreach_query = outreach_query.filter(OutreachLog.created_at >= since)
+            messages_sent = outreach_query.count()
+            replies_received = outreach_query.filter(OutreachLog.status == "replied").count()
+
+            # Conversion rate
+            total_customers = db.query(Customer).count()
+            converted = db.query(Customer).filter(Customer.status == "converted").count()
+            conversion_rate = converted / total_customers if total_customers > 0 else 0
+
+            return {
+                "summary": {
+                    "customers_found": customers_found,
+                    "messages_sent": messages_sent,
+                    "replies_received": replies_received,
+                    "conversions": converted,
                 },
-                {
-                    "type": "reply_received",
-                    "description": "Reply from @retailer456: 'What's your MOQ?'",
-                    "time": (datetime.utcnow() - timedelta(minutes=15)).isoformat()
-                }
-            ]
-        }
+                "conversion_rate": round(conversion_rate, 4),
+                "active_conversations": active_conversations,
+                "high_intent_leads": high_intent_leads,
+            }
+        finally:
+            db.close()
 
     def _check_workflow_alerts(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Check for workflow-related alerts"""
@@ -488,28 +597,51 @@ class TakeoverSkill(BaseSkill):
         reason: str,
         data: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """Handle conversation takeover"""
-        # In production, this would update the database
-        # For now, return mock response
+        """Handle conversation takeover with database persistence"""
+        from app.models.conversation import Conversation
 
-        if action == "takeover":
-            return {
-                "success": True,
-                "status": "taken_over",
-                "message": f"Conversation {conversation_id} taken over manually",
-                "context": {
-                    "conversation_id": conversation_id,
-                    "manual_takeover": True,
-                    "takeover_reason": reason,
-                    "taken_over_at": datetime.utcnow().isoformat()
+        db = _get_db_session()
+        try:
+            conversation = db.query(Conversation).filter(Conversation.id == conversation_id).first()
+            if not conversation:
+                return {
+                    "success": False,
+                    "status": "error",
+                    "message": f"Conversation {conversation_id} not found"
                 }
-            }
 
-        return {
-            "success": False,
-            "status": "error",
-            "message": f"Unknown action: {action}"
-        }
+            if action == "takeover":
+                conversation.manual_takeover = True
+                conversation.ai_handled = False
+                db.commit()
+                return {
+                    "success": True,
+                    "status": "taken_over",
+                    "message": f"Conversation {conversation_id} taken over manually",
+                    "context": {
+                        "conversation_id": conversation_id,
+                        "manual_takeover": True,
+                        "takeover_reason": reason,
+                        "taken_over_at": datetime.utcnow().isoformat()
+                    }
+                }
+            elif action == "release":
+                conversation.manual_takeover = False
+                conversation.ai_handled = True
+                db.commit()
+                return {
+                    "success": True,
+                    "status": "released",
+                    "message": f"Conversation {conversation_id} released to AI",
+                }
+
+            return {
+                "success": False,
+                "status": "error",
+                "message": f"Unknown action: {action}"
+            }
+        finally:
+            db.close()
 
 
 @register_skill
@@ -604,8 +736,14 @@ class AlertSkill(BaseSkill):
 
     async def _send_in_app_alert(self, alert: Dict[str, Any], recipients: List[int]):
         """Send in-app alert"""
-        # In production, this would store in database for real-time display
-        context.set_state("alert_sent", alert)
+        # Store alert in memory for API retrieval
+        if not hasattr(self, '_in_app_alerts'):
+            self._in_app_alerts = []
+        self._in_app_alerts.append({
+            "alert": alert,
+            "recipients": recipients,
+            "timestamp": datetime.utcnow().isoformat()
+        })
 
     async def _send_webhook_alert(self, alert: Dict[str, Any]):
         """Send webhook alert"""
