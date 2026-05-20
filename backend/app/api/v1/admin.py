@@ -1,7 +1,7 @@
 """
 管理后台API
 """
-from typing import List
+from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -15,17 +15,20 @@ from app.api.v1.auth import get_current_active_user
 router = APIRouter()
 
 
+def _require_admin(user: User):
+    """检查管理员权限"""
+    if not user.is_superuser:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+
 @router.get("/users", response_model=List[UserResponse])
 async def list_users(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
     """列出所有用户（管理员）"""
-    if not current_user.is_superuser:
-        raise HTTPException(status_code=403, detail="Admin access required")
-
-    users = db.query(User).all()
-    return users
+    _require_admin(current_user)
+    return db.query(User).all()
 
 
 @router.post("/users", response_model=UserResponse)
@@ -35,10 +38,8 @@ async def create_user(
     db: Session = Depends(get_db)
 ):
     """创建用户（管理员）"""
-    if not current_user.is_superuser:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    _require_admin(current_user)
 
-    # Check for duplicates
     existing = db.query(User).filter(
         (User.username == user.username) | (User.email == user.email)
     ).first()
@@ -59,6 +60,73 @@ async def create_user(
     db.refresh(db_user)
 
     return db_user
+
+
+@router.get("/users/{user_id}", response_model=UserResponse)
+async def get_user(
+    user_id: int,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """获取用户详情（管理员）"""
+    _require_admin(current_user)
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+
+@router.put("/users/{user_id}", response_model=UserResponse)
+async def update_user(
+    user_id: int,
+    full_name: Optional[str] = None,
+    email: Optional[str] = None,
+    is_active: Optional[bool] = None,
+    is_superuser: Optional[bool] = None,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """更新用户（管理员）"""
+    _require_admin(current_user)
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    if full_name is not None:
+        user.full_name = full_name
+    if email is not None:
+        user.email = email
+    if is_active is not None:
+        user.is_active = is_active
+    if is_superuser is not None:
+        user.is_superuser = is_superuser
+
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+@router.delete("/users/{user_id}")
+async def delete_user(
+    user_id: int,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """删除用户（管理员）"""
+    _require_admin(current_user)
+
+    if user_id == current_user.id:
+        raise HTTPException(status_code=400, detail="Cannot delete yourself")
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    db.delete(user)
+    db.commit()
+    return {"message": "User deleted"}
 
 
 @router.get("/accounts", response_model=List[AccountResponse])
@@ -218,8 +286,66 @@ async def restart_system(
     current_user: User = Depends(get_current_active_user)
 ):
     """重启系统（管理员）"""
-    if not current_user.is_superuser:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    _require_admin(current_user)
 
     # In production, this would trigger a restart
     return {"message": "System restart initiated"}
+
+
+@router.get("/system/health")
+async def system_health(
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """系统健康检查（管理员）"""
+    _require_admin(current_user)
+
+    import redis
+    from app.config import settings
+
+    # Check database
+    db_ok = False
+    try:
+        db.execute("SELECT 1")
+        db_ok = True
+    except Exception:
+        pass
+
+    # Check Redis
+    redis_ok = False
+    try:
+        r = redis.from_url(settings.REDIS_URL)
+        r.ping()
+        redis_ok = True
+    except Exception:
+        pass
+
+    return {
+        "status": "healthy" if db_ok and redis_ok else "degraded",
+        "database": "ok" if db_ok else "error",
+        "redis": "ok" if redis_ok else "error",
+    }
+
+
+@router.get("/system/stats")
+async def system_stats(
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """系统统计（管理员）"""
+    _require_admin(current_user)
+
+    from sqlalchemy import func
+    from app.models.database import Customer, Conversation, OutreachLog
+
+    users_count = db.query(func.count(User.id)).scalar()
+    customers_count = db.query(func.count(Customer.id)).scalar()
+    conversations_count = db.query(func.count(Conversation.id)).scalar()
+    outreach_count = db.query(func.count(OutreachLog.id)).scalar()
+
+    return {
+        "users": users_count,
+        "customers": customers_count,
+        "conversations": conversations_count,
+        "outreach_logs": outreach_count,
+    }
