@@ -1,8 +1,8 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Table, Tag, Button, Typography, Space, Input, Select, Modal, Form, message, Row, Col } from 'antd'
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons'
-import { customerApi } from '../api'
+import { useCustomerStore } from '../stores/customer'
 import type { Customer, CustomerCreate, CustomerUpdate } from '../types/customer'
 
 const { Title } = Typography
@@ -19,9 +19,7 @@ const statusOptions = ['new', 'contacted', 'engaged', 'converted', 'lost']
 
 export default function Customers() {
   const navigate = useNavigate()
-  const [customers, setCustomers] = useState<Customer[]>([])
-  const [loading, setLoading] = useState(true)
-  const [total, setTotal] = useState(0)
+  const { customers, total, loading, fetchCustomers, createCustomer, updateCustomer } = useCustomerStore()
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [search, setSearch] = useState('')
@@ -33,37 +31,20 @@ export default function Customers() {
   const [createForm] = Form.useForm()
   const [editForm] = Form.useForm()
 
-  const fetchCustomers = useCallback(async () => {
-    setLoading(true)
-    try {
-      const params: Record<string, unknown> = { page, page_size: pageSize }
-      if (search) params.search = search
-      if (filterPlatform) params.platform = filterPlatform
-      if (filterStatus) params.status = filterStatus
-      const data = await customerApi.list(params)
-      if (Array.isArray(data)) {
-        setCustomers(data)
-        setTotal(data.length)
-      } else {
-        setCustomers(data.items || [])
-        setTotal(data.total || data.items?.length || 0)
-      }
-    } catch {
-      message.error('加载客户列表失败')
-    } finally {
-      setLoading(false)
-    }
-  }, [page, pageSize, search, filterPlatform, filterStatus])
-
-  useEffect(() => { fetchCustomers() }, [fetchCustomers])
+  useEffect(() => {
+    const filters: Record<string, unknown> = { page, page_size: pageSize }
+    if (search) filters.search = search
+    if (filterPlatform) filters.platform = filterPlatform
+    if (filterStatus) filters.status = filterStatus
+    fetchCustomers(filters)
+  }, [page, pageSize, search, filterPlatform, filterStatus, fetchCustomers])
 
   const handleCreate = async (values: CustomerCreate) => {
     try {
-      await customerApi.create(values)
+      await createCustomer(values)
       message.success('客户创建成功')
       setCreateModalOpen(false)
       createForm.resetFields()
-      fetchCustomers()
     } catch {
       message.error('创建失败')
     }
@@ -72,12 +53,11 @@ export default function Customers() {
   const handleEdit = async (values: CustomerUpdate) => {
     if (!editingCustomer) return
     try {
-      await customerApi.update(String(editingCustomer.id), values)
+      await updateCustomer(String(editingCustomer.id), values)
       message.success('更新成功')
       setEditModalOpen(false)
       setEditingCustomer(null)
       editForm.resetFields()
-      fetchCustomers()
     } catch {
       message.error('更新失败')
     }

@@ -36,7 +36,7 @@ export default function Login() {
       <Card style={{ width: 400, borderRadius: 12 }} bordered={false}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Title level={2} style={{ marginBottom: 8 }}>Trade AI Agent</Title>
-          <Text type="secondary">AI-powered B2B Customer Acquisition</Text>
+          <Text type="secondary">AI 驱动的 B2B 客户获取平台</Text>
         </div>
         <Form name="login" onFinish={onFinish} size="large" layout="vertical">
           <Form.Item name="username" rules={[{ required: true, message: '请输入用户名' }]}>
