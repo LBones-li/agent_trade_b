@@ -3,6 +3,18 @@
 > 规则：每次新增 1 条，超过 5 条时删除最旧 1 条，仅保留最近 5 条。
 > 单条定义：一次对话 + 对应操作（代码/配置/文档/命令）= 1 条。
 
+## Entry-003 (2026-05-21)
+- **对话**: Backend Skill - CustomerService 测试 + WhatsApp/Google Sheets/RAG 集成 + CI/CD
+- **操作**:
+  - 编写 CustomerService 单元测试（16个用例）
+  - WhatsApp 集成：Schema + API（7端点） + AutoSenderSkill 重构 + 19个测试
+  - Google Sheets 集成：Schema + API（4端点） + 19个测试
+  - RAG 知识库集成验证：20个测试（添加/查询/清空/异常/Embedding/VectorStore）
+  - CI/CD 流程配置：GitHub Actions + Makefile ci 命令
+  - 全量测试通过（150 passed, 2 xfailed）
+  - 更新项目进度文档 + todos
+- **文件**: backend/tests/test_customer_service.py, backend/app/schemas/whatsapp.py, backend/app/api/v1/whatsapp.py, backend/app/skills/skill_auto_sender.py, backend/app/schemas/spreadsheet.py, backend/app/api/v1/spreadsheet.py, backend/app/main.py, backend/tests/test_whatsapp.py, backend/tests/test_google_sheets.py, backend/tests/test_rag.py, .github/workflows/ci.yml, Makefile, docs/项目进度文档.md, .github/prompts/todos.md
+
 ## Entry-002 (2026-05-21)
 - **对话**: Backend Skill - 邮件发送集成
 - **操作**:

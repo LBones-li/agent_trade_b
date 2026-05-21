@@ -1,4 +1,4 @@
-.PHONY: help dev dev-backend dev-frontend install install-backend install-frontend test lint \
+.PHONY: help dev dev-backend dev-frontend install install-backend install-frontend test test-all lint ci \
 	docker-up docker-down docker-infra docker-backend docker-prod \
 	docker-build docker-build-backend docker-build-frontend \
 	docker-logs docker-logs-backend docker-logs-infra \
@@ -34,6 +34,11 @@ install-frontend: ## 安装前端依赖
 test: ## 运行后端测试
 	cd backend && pytest tests/ -v
 
+test-all: ## 运行所有测试（后端 + 前端类型检查 + Lint）
+	cd backend && pytest tests/ -v
+	cd frontend && npx tsc --noEmit
+	cd frontend && npm run lint
+
 test-e2e-api: ## 运行 API E2E 测试
 	pytest tests/e2e/api -v -m e2e
 
@@ -42,6 +47,21 @@ test-e2e-ui: ## 运行 UI E2E 测试
 
 lint: ## 运行前端 Lint
 	cd frontend && npm run lint
+
+ci: ## 本地 CI 检查（等同于 GitHub Actions 流程）
+	@echo "=== Backend Tests ==="
+	cd backend && pytest tests/ -v --tb=short -x
+	@echo ""
+	@echo "=== Frontend Type Check ==="
+	cd frontend && npx tsc --noEmit
+	@echo ""
+	@echo "=== Frontend Lint ==="
+	cd frontend && npm run lint
+	@echo ""
+	@echo "=== Frontend Build ==="
+	cd frontend && npm run build
+	@echo ""
+	@echo "=== All CI checks passed! ==="
 
 migrate: ## 运行数据库迁移
 	cd backend && alembic upgrade head
