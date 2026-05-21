@@ -3,6 +3,14 @@
 > 规则：每次新增 1 条，超过 5 条时删除最旧 1 条，仅保留最近 5 条。
 > 单条定义：一次对话 + 对应操作（代码/配置/文档/命令）= 1 条。
 
+## Entry-004 (2026-05-21)
+- **对话**: Backend Skill - API安全漏洞修复
+- **操作**:
+  - 修复6项高危安全漏洞：SECRET_KEY硬编码、UserUpdate提权、Webhook签名验证、Admin敏感字段暴露、批量创建无限制
+  - 测试通过（150 passed, 2 xfailed）
+  - 推送代码 + 同步文档
+- **文件**: backend/app/config.py, backend/app/schemas/auth.py, backend/app/services/auth_service.py, backend/app/api/v1/admin.py, backend/app/api/v1/customer.py, backend/app/api/v1/whatsapp.py, docs/项目进度文档.md, .github/prompts/todos.md
+
 ## Entry-003 (2026-05-21)
 - **对话**: Backend Skill - CustomerService 测试 + WhatsApp/Google Sheets/RAG 集成 + CI/CD
 - **操作**:

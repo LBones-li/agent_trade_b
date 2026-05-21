@@ -4,10 +4,12 @@
 
 ## 进行中
 
+- [ ] 修复中危/低危安全问题（9+7项）
 - [ ] 补充项目具体开发规范
 
 ## 已完成
 
+- [x] 修复6项高危API安全漏洞（SECRET_KEY/提权/Webhook签名/敏感字段/批量限制）(2026-05-21)
 - [x] CI/CD 流程配置（GitHub Actions + Makefile ci 命令）(2026-05-21)
 - [x] RAG知识库集成验证（20个测试：添加/查询/清空/异常/Embedding/VectorStore）(2026-05-21)
 - [x] Google Sheets集成（API端点 + SpreadsheetService集成 + 19个测试）(2026-05-21)
