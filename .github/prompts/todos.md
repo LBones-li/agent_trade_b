@@ -4,6 +4,8 @@
 
 ## 进行中
 
+- [ ] 修复 xfailed Bug（Customer tags 字段 + Workflow enum 序列化）
+- [ ] 修复 Deprecation Warnings（SQLAlchemy declarative_base + Pydantic ConfigDict）
 - [ ] 修复中危/低危安全问题（9+7项）
 - [ ] 补充项目具体开发规范
 

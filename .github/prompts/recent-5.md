@@ -3,6 +3,16 @@
 > 规则：每次新增 1 条，超过 5 条时删除最旧 1 条，仅保留最近 5 条。
 > 单条定义：一次对话 + 对应操作（代码/配置/文档/命令）= 1 条。
 
+## Entry-006 (2026-05-21)
+- **对话**: Review Skill - 后端健康检查 + Bug 记录
+- **操作**:
+  - 运行后端全量测试（150 passed, 2 xfailed）
+  - 检查 FastAPI 启动（83 路由正常）
+  - 检查 PostgreSQL/Redis/Skills 连接
+  - 发现 2 个 xfailed Bug + 2 个 Deprecation Warning
+  - 更新项目进度文档 + todos
+- **文件**: docs/项目进度文档.md, .github/prompts/todos.md
+
 ## Entry-005 (2026-05-21)
 - **对话**: Backend Skill - 第三方API部署教程手册
 - **操作**:
