@@ -1,3 +1,52 @@
+x-common-env: &common-env
+  APP_ENV: ${APP_ENV:-dev}
+  DATABASE_URL: postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-trade_ai}
+  REDIS_URL: redis://:${REDIS_PASSWORD:-changeme}@redis:6379/0
+  REDIS_CACHE_URL: redis://:${REDIS_PASSWORD:-changeme}@redis:6379/1
+  CELERY_BROKER_URL: redis://:${REDIS_PASSWORD:-changeme}@redis:6379/2
+  CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD:-changeme}@redis:6379/3
+  SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+  DEBUG: ${DEBUG:-False}
+  AI_PROVIDER: ${AI_PROVIDER:-tongyi}
+  TONGYI_API_KEY: ${TONGYI_API_KEY:-}
+  TONGYI_API_BASE: ${TONGYI_API_BASE:-}
+  QWEN_API_KEY: ${QWEN_API_KEY:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_API_BASE: ${OPENAI_API_BASE:-}
+  AI_MODEL: ${AI_MODEL:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_USE_TLS: ${SMTP_USE_TLS:-True}
+  GMAIL_CLIENT_ID: ${GMAIL_CLIENT_ID:-}
+  GMAIL_CLIENT_SECRET: ${GMAIL_CLIENT_SECRET:-}
+  GMAIL_REDIRECT_URI: ${GMAIL_REDIRECT_URI:-}
+  OUTLOOK_CLIENT_ID: ${OUTLOOK_CLIENT_ID:-}
+  OUTLOOK_CLIENT_SECRET: ${OUTLOOK_CLIENT_SECRET:-}
+  OUTLOOK_REDIRECT_URI: ${OUTLOOK_REDIRECT_URI:-}
+  OUTLOOK_TENANT_ID: ${OUTLOOK_TENANT_ID:-common}
+  WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+  WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+  WHATSAPP_WEBHOOK_VERIFY_TOKEN: ${WHATSAPP_WEBHOOK_VERIFY_TOKEN:-}
+  APIFY_API_KEY: ${APIFY_API_KEY:-}
+  BRIGHT_DATA_API_KEY: ${BRIGHT_DATA_API_KEY:-}
+  ZYTE_API_KEY: ${ZYTE_API_KEY:-}
+  GOOGLE_SHEETS_CREDENTIALS: ${GOOGLE_SHEETS_CREDENTIALS:-}
+  FEISHU_APP_ID: ${FEISHU_APP_ID:-}
+  FEISHU_APP_SECRET: ${FEISHU_APP_SECRET:-}
+  DINGTALK_APP_KEY: ${DINGTALK_APP_KEY:-}
+  DINGTALK_APP_SECRET: ${DINGTALK_APP_SECRET:-}
+  CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:3000","http://localhost:8080"]}
+  UPLOAD_DIR: ${UPLOAD_DIR:-./uploads}
+  EXPORT_DIR: ${EXPORT_DIR:-./exports}
+  TEMPLATE_DIR: ${TEMPLATE_DIR:-./app/templates}
+  CHROMA_DB_DIR: ${CHROMA_DB_DIR:-./chroma_db}
+  ENABLE_METRICS: ${ENABLE_METRICS:-True}
+  PROMETHEUS_PORT: ${PROMETHEUS_PORT:-9090}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  LOG_FILE: ${LOG_FILE:-./logs/app.log}
+
 services:
   backend:
     build:
@@ -6,15 +55,7 @@ services:
     container_name: trade_ai_backend
     restart: unless-stopped
     environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-trade_ai}
-      - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=redis://redis:6379/2
-      - CELERY_RESULT_BACKEND=redis://redis:6379/3
-      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
-      - DEBUG=${DEBUG:-False}
-      - AI_PROVIDER=${AI_PROVIDER:-tongyi}
-      - TONGYI_API_KEY=${TONGYI_API_KEY:-}
-      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      <<: *common-env
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:
@@ -37,12 +78,7 @@ services:
     restart: unless-stopped
     command: celery -A app.tasks.celery_worker worker --loglevel=info --concurrency=4
     environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-trade_ai}
-      - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=redis://redis:6379/2
-      - CELERY_RESULT_BACKEND=redis://redis:6379/3
-      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
-      - DEBUG=False
+      <<: *common-env
     volumes:
       - ../../backend:/app
       - backend_uploads:/app/uploads
@@ -65,12 +101,7 @@ services:
     restart: unless-stopped
     command: celery -A app.tasks.celery_worker beat --loglevel=info
     environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-trade_ai}
-      - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=redis://redis:6379/2
-      - CELERY_RESULT_BACKEND=redis://redis:6379/3
-      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
-      - DEBUG=False
+      <<: *common-env
     volumes:
       - ../../backend:/app
     depends_on:
@@ -89,8 +120,7 @@ services:
     restart: unless-stopped
     command: celery -A app.tasks.celery_worker flower --port=5555
     environment:
-      - CELERY_BROKER_URL=redis://redis:6379/2
-      - CELERY_RESULT_BACKEND=redis://redis:6379/3
+      <<: *common-env
     ports:
       - "${FLOWER_PORT:-5555}:5555"
     depends_on:

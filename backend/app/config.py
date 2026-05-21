@@ -1,9 +1,16 @@
 """
 Application configuration using Pydantic Settings
 """
+import os
 import secrets
+from pathlib import Path
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Project root: backend/app/config.py -> parent.parent.parent
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+_APP_ENV = os.getenv("APP_ENV", "dev")
+_ENV_FILE = _PROJECT_ROOT / f".env.{_APP_ENV}"
 
 
 class Settings(BaseSettings):
@@ -97,7 +104,7 @@ class Settings(BaseSettings):
     LOG_FILE: str = "./logs/app.log"
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=str(_ENV_FILE),
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore"
