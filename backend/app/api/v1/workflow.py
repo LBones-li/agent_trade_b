@@ -14,7 +14,7 @@ from app.models.schemas import (
     ExecutionResponse, ExecutionInterruptRequest
 )
 from app.core.agent import get_agent
-from app.core.workflow_engine import WorkflowDefinition, StepDefinition, Transition
+from app.core.workflow_engine import WorkflowDefinition, StepDefinition, StepCondition, Transition
 from app.services.workflow_service import WorkflowService
 from app.api.v1.auth import get_current_active_user
 
@@ -44,7 +44,7 @@ async def create_workflow(
             name=s.name,
             skill_name=s.skill_name,
             config=s.config,
-            condition=s.condition,
+            condition=StepCondition(s.condition),
             condition_expression=s.condition_expression,
             retry_on_failure=s.retry_on_failure,
             max_retries=s.max_retries,

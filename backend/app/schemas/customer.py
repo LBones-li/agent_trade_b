@@ -3,7 +3,7 @@
 """
 from datetime import datetime
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, Field, EmailStr, ConfigDict
 from enum import Enum
 
 
@@ -69,27 +69,35 @@ class CustomerUpdate(BaseModel):
 
 class CustomerResponse(BaseModel):
     id: int
-    username: Optional[str]
-    platform: Optional[str]
-    email: Optional[str]
-    whatsapp: Optional[str]
-    phone: Optional[str]
-    country: Optional[str]
-    category: Optional[str]
-    subcategory: Optional[str]
-    follower_count: Optional[int]
-    account_type: Optional[str]
-    website: Optional[str]
-    company_name: Optional[str]
-    job_title: Optional[str]
-    status: str
-    intent_level: Optional[str]
-    tags: List[str]
-    created_at: datetime
-    updated_at: datetime
+    username: Optional[str] = None
+    platform: Optional[str] = None
+    email: Optional[str] = None
+    whatsapp: Optional[str] = None
+    phone: Optional[str] = None
+    country: Optional[str] = None
+    category: Optional[str] = None
+    subcategory: Optional[str] = None
+    follower_count: Optional[int] = None
+    account_type: Optional[str] = None
+    website: Optional[str] = None
+    company_name: Optional[str] = None
+    job_title: Optional[str] = None
+    status: str = "new"
+    intent_level: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
+
+    @classmethod
+    def model_validate(cls, obj, **kwargs):
+        # Map tags_json -> tags for response
+        if hasattr(obj, 'tags_json'):
+            obj_dict = {c.name: getattr(obj, c.name) for c in obj.__table__.columns}
+            obj_dict['tags'] = obj_dict.pop('tags_json', []) or []
+            return cls(**obj_dict)
+        return super().model_validate(obj, **kwargs)
 
 
 class CustomerListResponse(BaseModel):

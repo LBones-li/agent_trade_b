@@ -80,7 +80,13 @@ async def create_customer(
     if existing:
         raise HTTPException(status_code=400, detail="Customer already exists")
 
-    db_customer = Customer(**customer.model_dump())
+    data = customer.model_dump()
+    # Map schema fields to ORM model fields
+    if "tags" in data:
+        data["tags_json"] = data.pop("tags")
+    if "source_data" in data:
+        data["source_data_json"] = data.pop("source_data")
+    db_customer = Customer(**data)
     db.add(db_customer)
     db.commit()
     db.refresh(db_customer)
@@ -117,6 +123,9 @@ async def update_customer(
         raise HTTPException(status_code=404, detail="Customer not found")
 
     update_data = customer_update.model_dump(exclude_unset=True)
+    # Map tags -> tags_json for ORM model
+    if "tags" in update_data:
+        update_data["tags_json"] = update_data.pop("tags")
     for key, value in update_data.items():
         setattr(customer, key, value)
 
