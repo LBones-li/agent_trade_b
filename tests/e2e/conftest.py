@@ -17,7 +17,7 @@ def api_client():
 @pytest.fixture(scope="session")
 def admin_token(api_client):
     """Get admin auth token for the test session"""
-    resp = api_client.post("/api/v1/auth/login", json={
+    resp = api_client.post("/api/v1/auth/login/json", json={
         "username": TEST_ADMIN["username"],
         "password": TEST_ADMIN["password"],
     })

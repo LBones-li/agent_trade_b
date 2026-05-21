@@ -9,7 +9,7 @@ class TestAuth:
 
     def test_login_success(self, api_client):
         """Valid credentials return token"""
-        resp = api_client.post("/api/v1/auth/login", json={
+        resp = api_client.post("/api/v1/auth/login/json", json={
             "username": "admin",
             "password": "admin123",
         })
@@ -19,7 +19,7 @@ class TestAuth:
 
     def test_login_wrong_password(self, api_client):
         """Invalid password returns 401"""
-        resp = api_client.post("/api/v1/auth/login", json={
+        resp = api_client.post("/api/v1/auth/login/json", json={
             "username": "admin",
             "password": "wrong",
         })
@@ -27,7 +27,7 @@ class TestAuth:
 
     def test_login_nonexistent_user(self, api_client):
         """Nonexistent user returns 401"""
-        resp = api_client.post("/api/v1/auth/login", json={
+        resp = api_client.post("/api/v1/auth/login/json", json={
             "username": "nobody",
             "password": "whatever",
         })

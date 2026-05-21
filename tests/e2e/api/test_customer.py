@@ -14,7 +14,7 @@ class TestCustomerCRUD:
         resp = authed_client.post("/api/v1/customers", json=TEST_CUSTOMER)
         assert resp.status_code in (200, 201)
         data = resp.json()
-        assert data["name"] == TEST_CUSTOMER["name"]
+        assert data["username"] == TEST_CUSTOMER["username"]
         TestCustomerCRUD.created_id = data.get("id")
 
     def test_list_customers(self, authed_client):
@@ -34,7 +34,7 @@ class TestCustomerCRUD:
             pytest.skip("No customer created")
         resp = authed_client.put(
             f"/api/v1/customers/{TestCustomerCRUD.created_id}",
-            json={"name": "Updated Corp"},
+            json={"company_name": "Updated Corp"},
         )
         assert resp.status_code == 200
 

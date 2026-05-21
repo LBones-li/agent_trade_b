@@ -12,9 +12,10 @@ TEST_ADMIN = {
 }
 
 TEST_CUSTOMER = {
-    "name": "Test Corp",
+    "username": "testcorp",
+    "platform": "email",
     "email": "test@testcorp.com",
-    "company": "Test Corp Ltd",
+    "company_name": "Test Corp Ltd",
     "country": "US",
 }
 
