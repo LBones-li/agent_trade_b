@@ -60,7 +60,7 @@ async def root():
     return {"name": settings.APP_NAME, "version": settings.APP_VERSION, "message": "Trade AI Agent API is running"}
 
 
-from app.api.v1 import auth, workflow, skill, customer, conversation, stats, admin
+from app.api.v1 import auth, workflow, skill, customer, conversation, stats, admin, email
 
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["Authentication"])
 app.include_router(workflow.router, prefix="/api/v1/workflows", tags=["Workflows"])
@@ -69,6 +69,7 @@ app.include_router(customer.router, prefix="/api/v1/customers", tags=["Customers
 app.include_router(conversation.router, prefix="/api/v1/conversations", tags=["Conversations"])
 app.include_router(stats.router, prefix="/api/v1/stats", tags=["Statistics"])
 app.include_router(admin.router, prefix="/api/v1/admin", tags=["Admin"])
+app.include_router(email.router, prefix="/api/v1/email", tags=["Email"])
 
 
 def main():

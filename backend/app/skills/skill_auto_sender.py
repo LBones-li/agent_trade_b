@@ -11,13 +11,12 @@ import asyncio
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta
 import random
-import smtplib
-from email.message import EmailMessage
 import httpx
 
 from app.core.skill_base import BaseSkill, register_skill
 from app.core.context import ExecutionContext
 from app.config import settings
+from app.integrations.email_service import get_email_service
 
 
 @register_skill
@@ -276,7 +275,7 @@ class AutoSenderSkill(BaseSkill):
         account: Optional[Dict[str, Any]],
         dry_run: bool,
     ):
-        """Send email"""
+        """Send email using EmailService"""
         email = customer.get("email")
         if not email:
             raise ValueError("Customer has no email")
@@ -286,24 +285,31 @@ class AutoSenderSkill(BaseSkill):
             await asyncio.sleep(0.1)
             return
 
-        # Get SMTP settings from account or config
-        smtp_host = account.get("smtp_host") if account else settings.SMTP_HOST
-        smtp_port = account.get("smtp_port", settings.SMTP_PORT) if account else settings.SMTP_PORT
-        smtp_user = account.get("smtp_user") if account else settings.SMTP_USER
-        smtp_password = account.get("smtp_password") if account else settings.SMTP_PASSWORD
+        # Determine service type from account or default to smtp
+        service_type = account.get("email_service_type", "smtp") if account else "smtp"
 
-        # Create message
-        msg = EmailMessage()
-        msg["From"] = smtp_user
-        msg["To"] = email
-        msg["Subject"] = message.get("subject", "")
-        msg.set_content(message.get("body", ""))
+        # Build kwargs for EmailService
+        service_kwargs = {}
+        if account:
+            if account.get("smtp_host"):
+                service_kwargs["host"] = account["smtp_host"]
+            if account.get("smtp_port"):
+                service_kwargs["port"] = account["smtp_port"]
+            if account.get("smtp_user"):
+                service_kwargs["username"] = account["smtp_user"]
+            if account.get("smtp_password"):
+                service_kwargs["password"] = account["smtp_password"]
 
-        # Send
-        with smtplib.SMTP(smtp_host, smtp_port) as server:
-            server.starttls()
-            server.login(smtp_user, smtp_password)
-            server.send_message(msg)
+        service = get_email_service(service_type, **service_kwargs)
+        result = await service.send_email(
+            to=email,
+            subject=message.get("subject", ""),
+            body=message.get("body", ""),
+            html=message.get("html"),
+        )
+
+        if not result.get("success"):
+            raise RuntimeError(result.get("error", "Email send failed"))
 
     async def _send_whatsapp(
         self,

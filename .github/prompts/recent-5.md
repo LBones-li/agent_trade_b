@@ -3,6 +3,17 @@
 > 规则：每次新增 1 条，超过 5 条时删除最旧 1 条，仅保留最近 5 条。
 > 单条定义：一次对话 + 对应操作（代码/配置/文档/命令）= 1 条。
 
+## Entry-002 (2026-05-21)
+- **对话**: Backend Skill - 邮件发送集成
+- **操作**:
+  - 创建邮件 Schema (schemas/email.py)
+  - 创建邮件 API 端点 (/api/v1/email/send, /send-bulk)
+  - 重构 AutoSenderSkill 使用 EmailService 替代 raw smtplib
+  - 注册 email 路由到 main.py
+  - 编写 14 个邮件服务单元测试
+  - 同步项目进度文档
+- **文件**: backend/app/schemas/email.py, backend/app/api/v1/email.py, backend/app/skills/skill_auto_sender.py, backend/app/main.py, backend/tests/test_email.py, docs/项目进度文档.md
+
 ## Entry-001 (2026-05-21)
 - **对话**: Review + Frontend Skill - 代码审查 P0-P2 全部修复
 - **操作**:
