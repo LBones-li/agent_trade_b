@@ -2,13 +2,13 @@ export interface User {
   id: number
   username: string
   email: string
-  fullName?: string
+  full_name?: string
   role: 'admin' | 'user' | 'operator'
-  isActive: boolean
-  isSuperuser: boolean
-  createdAt: string
-  updatedAt: string
-  lastLogin?: string
+  is_active: boolean
+  is_superuser: boolean
+  created_at: string
+  updated_at: string
+  last_login?: string
 }
 
 export interface LoginRequest {

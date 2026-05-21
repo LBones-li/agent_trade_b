@@ -6,6 +6,88 @@ from unittest.mock import MagicMock, patch
 from datetime import datetime
 
 
+# ============ AuthService Tests ============
+
+class TestAuthService:
+    """认证服务测试"""
+
+    def test_register_success(self):
+        from app.services.auth_service import AuthService
+
+        db = MagicMock()
+        db.query.return_value.filter.return_value.first.return_value = None
+
+        result = AuthService.register(db, username="newuser", email="new@test.com", password="pass123", full_name="New User")
+        db.add.assert_called_once()
+        db.commit.assert_called_once()
+        db.refresh.assert_called_once()
+
+    def test_register_duplicate_username(self):
+        from app.services.auth_service import AuthService
+        from app.core.exceptions import ConflictException
+
+        db = MagicMock()
+        db.query.return_value.filter.return_value.first.return_value = MagicMock()
+
+        with pytest.raises(ConflictException, match="already registered"):
+            AuthService.register(db, username="existing", email="new@test.com", password="pass123")
+
+    def test_login_success(self):
+        from app.services.auth_service import AuthService
+
+        mock_user = MagicMock()
+        mock_user.id = 1
+        mock_user.hashed_password = "$2b$12$hashed"
+
+        db = MagicMock()
+        db.query.return_value.filter.return_value.first.return_value = mock_user
+
+        with patch("app.services.auth_service.verify_password", return_value=True), \
+             patch("app.services.auth_service.create_access_token", return_value="access"), \
+             patch("app.services.auth_service.create_refresh_token", return_value="refresh"):
+            result = AuthService.login(db, username="testuser", password="pass123")
+
+        assert result["access_token"] == "access"
+        assert result["refresh_token"] == "refresh"
+        assert result["token_type"] == "bearer"
+        assert mock_user.last_login is not None
+
+    def test_login_wrong_password(self):
+        from app.services.auth_service import AuthService
+        from app.core.exceptions import AuthenticationException
+
+        mock_user = MagicMock()
+        mock_user.hashed_password = "$2b$12$hashed"
+
+        db = MagicMock()
+        db.query.return_value.filter.return_value.first.return_value = mock_user
+
+        with patch("app.services.auth_service.verify_password", return_value=False):
+            with pytest.raises(AuthenticationException, match="Incorrect username"):
+                AuthService.login(db, username="testuser", password="wrongpass")
+
+    def test_login_user_not_found(self):
+        from app.services.auth_service import AuthService
+        from app.core.exceptions import AuthenticationException
+
+        db = MagicMock()
+        db.query.return_value.filter.return_value.first.return_value = None
+
+        with pytest.raises(AuthenticationException, match="Incorrect username"):
+            AuthService.login(db, username="nonexistent", password="pass123")
+
+    def test_update_user(self):
+        from app.services.auth_service import AuthService
+
+        mock_user = MagicMock()
+        db = MagicMock()
+
+        result = AuthService.update_user(db, mock_user, full_name="Updated Name")
+        assert mock_user.full_name == "Updated Name"
+        db.commit.assert_called_once()
+        db.refresh.assert_called_once()
+
+
 # ============ ConversationService Tests ============
 
 class TestConversationService:

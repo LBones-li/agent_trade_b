@@ -1,36 +1,36 @@
 export interface Conversation {
   id: string
-  customerId: number
+  customer_id: number
   platform: 'email' | 'whatsapp' | 'instagram_dm' | 'tiktok_dm'
-  platformConversationId?: string
+  platform_conversation_id?: string
   status: 'active' | 'paused' | 'closed' | 'archived'
-  currentIntent?: string
-  intentConfidence: number
-  intentLevel?: 'low' | 'medium' | 'high' | 'very_high'
-  aiHandled: boolean
-  manualTakeover: boolean
-  takeoverReason?: string
+  current_intent?: string
+  intent_confidence: number
+  intent_level?: 'low' | 'medium' | 'high' | 'very_high'
+  ai_handled: boolean
+  manual_takeover: boolean
+  takeover_reason?: string
   tags: string[]
-  customFields: Record<string, any>
-  createdAt: string
-  updatedAt: string
-  lastMessageAt: string
+  custom_fields: Record<string, any>
+  created_at: string
+  updated_at: string
+  last_message_at: string
 }
 
 export interface Message {
   id: string
-  conversationId: string
+  conversation_id: string
   role: 'user' | 'system' | 'assistant'
   content: string
-  platformMessageId?: string
-  aiGenerated: boolean
-  intentDetected?: string
-  suggestedActions: string[]
+  platform_message_id?: string
+  ai_generated: boolean
+  intent_detected?: string
+  suggested_actions: string[]
   attachments: Attachment[]
-  sentAt: string
-  readAt: string | null
-  failedAt: string | null
-  errorMessage?: string
+  sent_at: string
+  read_at: string | null
+  failed_at: string | null
+  error_message?: string
 }
 
 export interface Attachment {
@@ -39,36 +39,36 @@ export interface Attachment {
   url: string
   name: string
   size: number
-  mimeType: string
+  mime_type: string
 }
 
 export interface ConversationListItem {
   id: string
-  customerId: number
-  customerName: string
-  customerAvatar?: string
+  customer_id: number
+  customer_name: string
+  customer_avatar?: string
   platform: string
   status: string
-  lastMessage: string
-  lastMessageAt: string
-  intentLevel?: string
-  unreadCount: number
-  awaitingReply: boolean
-  manualTakeover: boolean
+  last_message: string
+  last_message_at: string
+  intent_level?: string
+  unread_count: number
+  awaiting_reply: boolean
+  manual_takeover: boolean
 }
 
 export interface ConversationStats {
   total: number
   active: number
-  highIntent: number
-  awaitingReply: number
-  aiHandled: number
-  manualTakeovers: number
-  avgResponseTime: number
+  high_intent: number
+  awaiting_reply: number
+  ai_handled: number
+  manual_takeovers: number
+  avg_response_time: number
 }
 
 export interface SendMessageRequest {
-  conversationId: string
+  conversation_id: string
   content: string
   attachments?: Attachment[]
 }
@@ -76,9 +76,9 @@ export interface SendMessageRequest {
 export interface ConversationSearchFilters {
   platform?: string
   status?: string
-  intentLevel?: string
-  hasUnread?: boolean
-  dateFrom?: string
-  dateTo?: string
+  intent_level?: string
+  has_unread?: boolean
+  date_from?: string
+  date_to?: string
   search?: string
 }

@@ -4,12 +4,13 @@ API 集成测试
 """
 import os
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
 # 设置测试环境变量（必须在导入 app 之前）
 os.environ["DATABASE_URL"] = "sqlite:///./test_integration.db"
+
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
 from app.main import app
 from app.db import Base, get_db
@@ -93,8 +94,8 @@ class TestAuthAPI:
             "email": "newuser2@test.com",
             "password": "password123"
         })
-        # API may return 400 or 200 depending on implementation
-        assert resp.status_code in (200, 400, 422, 500)
+        # API returns 409 Conflict for duplicate registration
+        assert resp.status_code in (200, 400, 409, 422, 500)
 
     def test_login_success(self, client):
         """测试登录成功"""

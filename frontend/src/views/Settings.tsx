@@ -154,7 +154,7 @@ export default function Settings() {
               <Avatar size={64} icon={<UserOutlined />} style={{ marginBottom: 12 }}>
                 {user?.username?.[0]?.toUpperCase()}
               </Avatar>
-              <Title level={5} style={{ marginBottom: 4 }}>{user?.fullName || user?.username}</Title>
+              <Title level={5} style={{ marginBottom: 4 }}>{user?.full_name || user?.username}</Title>
               <Text type="secondary">{user?.email}</Text>
               <div style={{ marginTop: 8 }}>
                 <Tag color="blue">{user?.role || 'user'}</Tag>

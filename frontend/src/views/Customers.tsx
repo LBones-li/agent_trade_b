@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Table, Tag, Button, Typography, Space, Input, Select, Modal, Form, message, Row, Col } from 'antd'
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { customerApi } from '../api'
-import type { Customer } from '../types/customer'
+import type { Customer, CustomerCreate, CustomerUpdate } from '../types/customer'
 
 const { Title } = Typography
 
@@ -57,7 +57,7 @@ export default function Customers() {
 
   useEffect(() => { fetchCustomers() }, [fetchCustomers])
 
-  const handleCreate = async (values: Record<string, unknown>) => {
+  const handleCreate = async (values: CustomerCreate) => {
     try {
       await customerApi.create(values)
       message.success('客户创建成功')
@@ -69,7 +69,7 @@ export default function Customers() {
     }
   }
 
-  const handleEdit = async (values: Record<string, unknown>) => {
+  const handleEdit = async (values: CustomerUpdate) => {
     if (!editingCustomer) return
     try {
       await customerApi.update(String(editingCustomer.id), values)
@@ -92,7 +92,7 @@ export default function Customers() {
       country: record.country,
       category: record.category,
       status: record.status,
-      intentLevel: record.intentLevel,
+      intent_level: record.intent_level,
     })
     setEditModalOpen(true)
   }
@@ -105,7 +105,7 @@ export default function Customers() {
     },
     { title: 'Email', dataIndex: 'email', key: 'email' },
     { title: 'Country', dataIndex: 'country', key: 'country' },
-    { title: 'Followers', dataIndex: 'followerCount', key: 'followerCount' },
+    { title: 'Followers', dataIndex: 'follower_count', key: 'follower_count' },
     {
       title: 'Status', dataIndex: 'status', key: 'status',
       render: (v: string) => <Tag color={statusColors[v] || 'default'}>{v}</Tag>,
@@ -265,7 +265,7 @@ export default function Customers() {
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="intentLevel" label="Intent Level">
+              <Form.Item name="intent_level" label="Intent Level">
                 <Select options={['low', 'medium', 'high', 'very_high'].map(v => ({ label: v, value: v }))} />
               </Form.Item>
             </Col>

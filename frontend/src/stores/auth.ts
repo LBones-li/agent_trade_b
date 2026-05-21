@@ -41,7 +41,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   fetchUser: async () => {
     try {
       const user = await authApi.me()
-      set({ user, isAdmin: !!user.isSuperuser })
+      set({ user, isAdmin: !!user.is_superuser })
     } catch {
       localStorage.removeItem('access_token')
       localStorage.removeItem('refresh_token')
