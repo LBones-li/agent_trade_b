@@ -3,6 +3,7 @@ import { Card, Form, Input, Select, Switch, Button, Typography, Space, Tag, Avat
 import { UserOutlined, MailOutlined, KeyOutlined, SaveOutlined, EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
 import { useAuthStore } from '../stores/auth'
 import { useThemeStore } from '../stores/theme'
+import { authApi } from '../api'
 
 const { Title, Text } = Typography
 
@@ -15,6 +16,8 @@ interface SettingsState {
   browserNotifications: boolean
 }
 
+// Client-side preferences stored in localStorage
+// These are per-browser settings, not user profile data
 const defaultSettings: SettingsState = {
   appName: localStorage.getItem('app_name') || 'Trade AI Agent',
   language: localStorage.getItem('language') || 'en',
@@ -43,15 +46,22 @@ export default function Settings() {
     message.success('Settings saved')
   }
 
-  const handlePasswordChange = (values: { current: string; new_password: string; confirm: string }) => {
+  const handlePasswordChange = async (values: { current: string; new_password: string; confirm: string }) => {
     if (values.new_password !== values.confirm) {
       message.error('Passwords do not match')
       return
     }
-    // In real app, call API to change password
-    message.success('Password changed successfully')
-    setPasswordOpen(false)
-    passwordForm.resetFields()
+    try {
+      await authApi.changePassword({
+        current_password: values.current,
+        new_password: values.new_password,
+      })
+      message.success('Password changed successfully')
+      setPasswordOpen(false)
+      passwordForm.resetFields()
+    } catch {
+      message.error('Failed to change password')
+    }
   }
 
   const updateSetting = <K extends keyof SettingsState>(key: K, value: SettingsState[K]) => {

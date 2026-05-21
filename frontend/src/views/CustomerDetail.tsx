@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Descriptions, Tag, Button, Typography, Card, Spin, Space, Modal, Form, Input, Select, Row, Col, message } from 'antd'
 import { ArrowLeftOutlined, EditOutlined } from '@ant-design/icons'
-import { customerApi } from '../api'
-import type { Customer, CustomerUpdate } from '../types/customer'
+import { useCustomerStore } from '../stores/customer'
+import type { CustomerUpdate } from '../types/customer'
 
 const { Title } = Typography
 
@@ -20,20 +20,13 @@ const intentOptions = ['low', 'medium', 'high', 'very_high']
 export default function CustomerDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [customer, setCustomer] = useState<Customer | null>(null)
-  const [loading, setLoading] = useState(true)
+  const { currentCustomer: customer, loading, fetchCustomer, updateCustomer } = useCustomerStore()
   const [editOpen, setEditOpen] = useState(false)
   const [form] = Form.useForm()
 
-  const fetchCustomer = () => {
-    if (!id) return
-    setLoading(true)
-    customerApi.get(id)
-      .then(setCustomer)
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(() => { fetchCustomer() }, [id])
+  useEffect(() => {
+    if (id) fetchCustomer(id)
+  }, [id, fetchCustomer])
 
   const openEdit = () => {
     if (!customer) return
@@ -52,10 +45,9 @@ export default function CustomerDetail() {
   const handleSave = async (values: CustomerUpdate) => {
     if (!id) return
     try {
-      await customerApi.update(id, values)
+      await updateCustomer(id, values)
       message.success('更新成功')
       setEditOpen(false)
-      fetchCustomer()
     } catch {
       message.error('更新失败')
     }

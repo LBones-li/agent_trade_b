@@ -42,7 +42,6 @@ export interface WorkflowCreate {
   transitions?: any[]
   variables?: Record<string, any>
   tags?: string[]
-  [key: string]: any
 }
 
 export interface WorkflowUpdate {
@@ -55,7 +54,6 @@ export interface WorkflowUpdate {
   tags?: string[]
   timeout?: number
   configJson?: string
-  [key: string]: any
   retryStrategy?: string
   maxRetries?: number
 }
@@ -72,7 +70,6 @@ export interface Execution {
   finishedAt?: string
 }
 
-// For backward compatibility with existing code
 export interface WorkflowStep {
   id: string
   name: string

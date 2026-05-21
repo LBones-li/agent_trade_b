@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.core.security import get_current_active_user
-from app.schemas.auth import UserCreate, UserUpdate, UserResponse, Token, LoginRequest
+from app.schemas.auth import UserCreate, UserUpdate, UserResponse, Token, LoginRequest, PasswordChange
 from app.services.auth_service import AuthService
 
 router = APIRouter()
@@ -45,3 +45,13 @@ async def update_me(
 @router.post("/refresh", response_model=Token)
 async def refresh_token(token: str, db: Session = Depends(get_db)):
     return AuthService.refresh(db, token)
+
+
+@router.post("/change-password")
+async def change_password(
+    data: PasswordChange,
+    current_user=Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    AuthService.change_password(db, current_user, data.current_password, data.new_password)
+    return {"message": "Password changed successfully"}

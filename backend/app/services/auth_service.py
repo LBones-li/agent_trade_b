@@ -70,3 +70,10 @@ class AuthService:
         db.commit()
         db.refresh(user)
         return user
+
+    @staticmethod
+    def change_password(db: Session, user: User, current_password: str, new_password: str) -> None:
+        if not verify_password(current_password, user.hashed_password):
+            raise AuthenticationException("Current password is incorrect")
+        user.hashed_password = get_password_hash(new_password)
+        db.commit()
