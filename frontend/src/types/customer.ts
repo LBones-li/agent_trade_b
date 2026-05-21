@@ -7,14 +7,14 @@ export interface Customer {
   phone?: string
   country?: string
   category?: string
-  followerCount?: number
+  follower_count?: number
   status: 'new' | 'contacted' | 'engaged' | 'converted' | 'lost'
-  intentLevel?: 'low' | 'medium' | 'high' | 'very_high'
+  intent_level?: 'low' | 'medium' | 'high' | 'very_high'
   tags?: string[]
-  sourceDataJson?: Record<string, any>
-  createdAt: string
-  updatedAt: string
-  lastContactedAt?: string
+  source_data_json?: Record<string, any>
+  created_at: string
+  updated_at: string
+  last_contacted_at?: string
 }
 
 export interface CustomerCreate {
@@ -25,8 +25,8 @@ export interface CustomerCreate {
   phone?: string
   country?: string
   category?: string
-  followerCount?: number
-  sourceDataJson?: Record<string, any>
+  follower_count?: number
+  source_data_json?: Record<string, any>
 }
 
 export interface CustomerUpdate {
@@ -36,7 +36,7 @@ export interface CustomerUpdate {
   country?: string
   category?: string
   status?: string
-  intentLevel?: string
+  intent_level?: string
   tags?: string[]
 }
 
@@ -53,10 +53,10 @@ export interface CustomerSearchFilters {
 
 export interface CustomerStats {
   total: number
-  byStatus: Record<string, number>
-  byPlatform: Record<string, number>
-  byCountry: Record<string, number>
-  highIntentCount: number
+  by_status: Record<string, number>
+  by_platform: Record<string, number>
+  by_country: Array<{ country: string; count: number }>
+  by_intent: Record<string, number>
 }
 
 export interface HighIntentLead {
@@ -64,5 +64,5 @@ export interface HighIntentLead {
   name: string
   username: string
   intent: 'low' | 'medium' | 'high' | 'very_high'
-  lastActivity: string
+  last_activity: string
 }

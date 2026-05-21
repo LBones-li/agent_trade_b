@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { Descriptions, Tag, Button, Typography, Card, Spin, Space, Modal, Form, Input, Select, Row, Col, message } from 'antd'
 import { ArrowLeftOutlined, EditOutlined } from '@ant-design/icons'
 import { customerApi } from '../api'
-import type { Customer } from '../types/customer'
+import type { Customer, CustomerUpdate } from '../types/customer'
 
 const { Title } = Typography
 
@@ -44,12 +44,12 @@ export default function CustomerDetail() {
       country: customer.country,
       category: customer.category,
       status: customer.status,
-      intentLevel: customer.intentLevel,
+      intent_level: customer.intent_level,
     })
     setEditOpen(true)
   }
 
-  const handleSave = async (values: Record<string, unknown>) => {
+  const handleSave = async (values: CustomerUpdate) => {
     if (!id) return
     try {
       await customerApi.update(id, values)
@@ -84,18 +84,18 @@ export default function CustomerDetail() {
           </Descriptions.Item>
           <Descriptions.Item label="Country">{customer.country || '-'}</Descriptions.Item>
           <Descriptions.Item label="Category">{customer.category || '-'}</Descriptions.Item>
-          <Descriptions.Item label="Followers">{customer.followerCount ?? '-'}</Descriptions.Item>
+          <Descriptions.Item label="Followers">{customer.follower_count ?? '-'}</Descriptions.Item>
           <Descriptions.Item label="Status">
             <Tag color={statusColors[customer.status] || 'default'}>{customer.status}</Tag>
           </Descriptions.Item>
           <Descriptions.Item label="Intent Level">
-            <Tag color={intentColors[customer.intentLevel || ''] || 'default'}>{customer.intentLevel || '-'}</Tag>
+            <Tag color={intentColors[customer.intent_level || ''] || 'default'}>{customer.intent_level || '-'}</Tag>
           </Descriptions.Item>
           <Descriptions.Item label="Tags" span={2}>
             {customer.tags?.length ? customer.tags.map((t: string) => <Tag key={t}>{t}</Tag>) : '-'}
           </Descriptions.Item>
-          <Descriptions.Item label="Created">{customer.createdAt}</Descriptions.Item>
-          <Descriptions.Item label="Updated">{customer.updatedAt}</Descriptions.Item>
+          <Descriptions.Item label="Created">{customer.created_at}</Descriptions.Item>
+          <Descriptions.Item label="Updated">{customer.updated_at}</Descriptions.Item>
         </Descriptions>
       </Card>
 
@@ -138,7 +138,7 @@ export default function CustomerDetail() {
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="intentLevel" label="Intent Level">
+              <Form.Item name="intent_level" label="Intent Level">
                 <Select options={intentOptions.map(v => ({ label: v, value: v }))} />
               </Form.Item>
             </Col>

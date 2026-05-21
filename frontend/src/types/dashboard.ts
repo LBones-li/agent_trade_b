@@ -2,11 +2,8 @@ export interface DashboardStats {
   today: DailyStats
   week: DailyStats
   month: DailyStats
-  conversionRate: number
-  avgResponseTime: number
-  activeConversations: number
-  highIntentLeads: number
-  trends?: Trends
+  conversion_rate: number
+  avg_response_time: number
 }
 
 export interface Trends {
@@ -18,24 +15,20 @@ export interface Trends {
 
 export interface DailyStats {
   date: string
-  newCustomers: number
-  new_customers?: number  // Alternative naming for compatibility
-  activeCustomers: number
-  convertedCustomers: number
-  converted_customers?: number  // Alternative naming for compatibility
-  emailsSent: number
-  emails_sent?: number  // Alternative naming for compatibility
-  whatsappSent: number
-  emailsOpened: number
-  emailsReplied: number
-  emails_replied?: number  // Alternative naming for compatibility
-  newConversations: number
-  activeConversations: number
-  aiHandled: number
-  manualTakeovers: number
-  workflowsExecuted: number
-  workflowsCompleted: number
-  workflowsFailed: number
+  new_customers: number
+  active_customers: number
+  converted_customers: number
+  emails_sent: number
+  whatsapp_sent: number
+  emails_opened: number
+  emails_replied: number
+  new_conversations: number
+  active_conversations: number
+  ai_handled: number
+  manual_takeovers: number
+  workflows_executed: number
+  workflows_completed: number
+  workflows_failed: number
 }
 
 export interface ActivityItem {
@@ -44,7 +37,7 @@ export interface ActivityItem {
   description: string
   timestamp: string
   metadata?: Record<string, any>
-  userId?: number
+  user_id?: number
 }
 
 export type ActivityType =
@@ -90,9 +83,9 @@ export interface MetricCard {
 }
 
 export interface TopLead {
-  customerId: number
-  customerName: string
-  intentLevel: string
-  engagementScore: number
-  lastActivity: string
+  customer_id: number
+  customer_name: string
+  intent_level: string
+  engagement_score: number
+  last_activity: string
 }

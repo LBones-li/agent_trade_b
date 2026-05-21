@@ -1,7 +1,12 @@
 """
 Pytest fixtures
 """
+import os
 import pytest
+
+# Force SQLite for tests BEFORE importing app
+os.environ["DATABASE_URL"] = "sqlite:///./test.db"
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker

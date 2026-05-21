@@ -1,6 +1,8 @@
 import axios from 'axios'
 import { message } from 'antd'
 import { useAuthStore } from '../stores/auth'
+import type { CustomerCreate, CustomerUpdate } from '../types/customer'
+import type { WorkflowCreate, WorkflowUpdate } from '../types/workflow'
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '',
@@ -21,7 +23,7 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response) {
-      const { status, data } = error.response
+      const { status } = error.response
 
       if (status === 401 && useAuthStore.getState().token) {
         try {
@@ -32,8 +34,6 @@ api.interceptors.response.use(
         }
       }
 
-      const msg = data?.detail || data?.error || data?.message || '请求失败'
-      message.error(msg)
       return Promise.reject(error)
     }
 
@@ -57,9 +57,9 @@ export const customerApi = {
   list: (params?: Record<string, unknown>) =>
     api.get('/api/v1/customers', { params }).then((r) => r.data),
   get: (id: string) => api.get(`/api/v1/customers/${id}`).then((r) => r.data),
-  create: (data: Record<string, unknown>) =>
+  create: (data: CustomerCreate) =>
     api.post('/api/v1/customers', data).then((r) => r.data),
-  update: (id: string, data: Record<string, unknown>) =>
+  update: (id: string, data: CustomerUpdate) =>
     api.put(`/api/v1/customers/${id}`, data).then((r) => r.data),
   delete: (id: string) => api.delete(`/api/v1/customers/${id}`).then((r) => r.data),
   highIntent: () => api.get('/api/v1/customers/high-intent').then((r) => r.data),
@@ -69,9 +69,9 @@ export const customerApi = {
 export const workflowApi = {
   list: () => api.get('/api/v1/workflows').then((r) => r.data),
   get: (id: string) => api.get(`/api/v1/workflows/${id}`).then((r) => r.data),
-  create: (data: Record<string, unknown>) =>
+  create: (data: WorkflowCreate) =>
     api.post('/api/v1/workflows', data).then((r) => r.data),
-  update: (id: string, data: Record<string, unknown>) =>
+  update: (id: string, data: WorkflowUpdate) =>
     api.put(`/api/v1/workflows/${id}`, data).then((r) => r.data),
   delete: (id: string) => api.delete(`/api/v1/workflows/${id}`).then((r) => r.data),
   execute: (id: string, inputData?: Record<string, unknown>) =>

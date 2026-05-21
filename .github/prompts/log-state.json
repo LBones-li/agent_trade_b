@@ -1,7 +1,7 @@
 {
-  "nextEntryId": 1,
+  "nextEntryId": 2,
   "windowId": "W-0001",
   "windowStartEntry": 1,
-  "windowCount": 0,
-  "windowEntries": []
+  "windowCount": 1,
+  "windowEntries": ["Entry-001"]
 }

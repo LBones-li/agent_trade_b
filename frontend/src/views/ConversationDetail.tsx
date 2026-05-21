@@ -90,7 +90,7 @@ export default function ConversationDetail() {
                   background: msg.role === 'user' ? '#1677ff' : '#f5f5f5',
                   color: msg.role === 'user' ? '#fff' : '#000',
                 }}>
-                  {msg.aiGenerated && (
+                  {msg.ai_generated && (
                     <Tag color="blue" style={{ marginBottom: 4, fontSize: 11 }}>AI Generated</Tag>
                   )}
                   <div>{msg.content}</div>
@@ -115,10 +115,10 @@ export default function ConversationDetail() {
           <Space direction="vertical" style={{ width: '100%' }}>
             <div><Text strong>Platform: </Text><Tag>{conversation.platform}</Tag></div>
             <div><Text strong>Status: </Text><Tag color={statusColors[conversation.status]}>{conversation.status}</Tag></div>
-            <div><Text strong>Intent: </Text>{conversation.currentIntent || '-'}</div>
-            <div><Text strong>AI Handled: </Text>{conversation.aiHandled ? 'Yes' : 'No'}</div>
+            <div><Text strong>Intent: </Text>{conversation.current_intent || '-'}</div>
+            <div><Text strong>AI Handled: </Text>{conversation.ai_handled ? 'Yes' : 'No'}</div>
             <div style={{ marginTop: 16 }}>
-              {conversation.manualTakeover ? (
+              {conversation.manual_takeover ? (
                 <Button block onClick={handleRelease}>Release to AI</Button>
               ) : (
                 <Button type="primary" block onClick={handleTakeover}>Take Over</Button>
