@@ -62,10 +62,12 @@ class AuthService:
             "token_type": "bearer",
         }
 
+    ALLOWED_UPDATE_FIELDS = {"email", "full_name"}
+
     @staticmethod
     def update_user(db: Session, user: User, **kwargs) -> User:
         for key, value in kwargs.items():
-            if value is not None:
+            if key in AuthService.ALLOWED_UPDATE_FIELDS and value is not None:
                 setattr(user, key, value)
         db.commit()
         db.refresh(user)

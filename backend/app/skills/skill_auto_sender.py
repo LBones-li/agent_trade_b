@@ -11,12 +11,12 @@ import asyncio
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta
 import random
-import httpx
 
 from app.core.skill_base import BaseSkill, register_skill
 from app.core.context import ExecutionContext
 from app.config import settings
 from app.integrations.email_service import get_email_service
+from app.integrations.whatsapp_service import get_whatsapp_service
 
 
 @register_skill
@@ -318,40 +318,29 @@ class AutoSenderSkill(BaseSkill):
         account: Optional[Dict[str, Any]],
         dry_run: bool,
     ):
-        """Send WhatsApp message"""
+        """Send WhatsApp message using WhatsAppService"""
         phone = customer.get("whatsapp")
         if not phone:
             raise ValueError("Customer has no WhatsApp number")
 
         if dry_run:
-            # Simulate sending
             await asyncio.sleep(0.1)
             return
 
-        # Get WhatsApp API settings
-        phone_number_id = account.get("phone_number_id") if account else settings.WHATSAPP_PHONE_NUMBER_ID
-        access_token = account.get("access_token") if account else settings.WHATSAPP_ACCESS_TOKEN
+        # Build service kwargs from account
+        service_kwargs = {}
+        if account:
+            if account.get("phone_number_id"):
+                service_kwargs["phone_number_id"] = account["phone_number_id"]
+            if account.get("access_token"):
+                service_kwargs["access_token"] = account["access_token"]
 
-        # WhatsApp Business API
-        url = f"https://graph.facebook.com/v18.0/{phone_number_id}/messages"
+        service = get_whatsapp_service(**service_kwargs)
+        text = message.get("whatsapp_message") or message.get("body", "")
+        result = await service.send_message(to=phone, text=text)
 
-        payload = {
-            "messaging_product": "whatsapp",
-            "to": phone,
-            "type": "text",
-            "text": {
-                "body": message.get("whatsapp_message") or message.get("body", "")
-            }
-        }
-
-        headers = {
-            "Authorization": f"Bearer {access_token}",
-            "Content-Type": "application/json"
-        }
-
-        async with httpx.AsyncClient() as client:
-            response = await client.post(url, json=payload, headers=headers)
-            response.raise_for_status()
+        if not result.get("success"):
+            raise RuntimeError(result.get("error", "WhatsApp send failed"))
 
     def _get_next_account(self, channel: str, customer: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """Get next account from rotation pool"""
