@@ -3,6 +3,7 @@
 """
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
 
 from app.db import get_db
@@ -11,6 +12,13 @@ from app.models.schemas import (
     UserCreate, UserResponse, AccountCreate, AccountUpdate, AccountResponse
 )
 from app.api.v1.auth import get_current_active_user
+
+
+class AdminUserUpdate(BaseModel):
+    full_name: Optional[str] = Field(None, max_length=100)
+    email: Optional[EmailStr] = None
+    is_active: Optional[bool] = None
+    is_superuser: Optional[bool] = None
 
 router = APIRouter()
 
@@ -80,10 +88,7 @@ async def get_user(
 @router.put("/users/{user_id}", response_model=UserResponse)
 async def update_user(
     user_id: int,
-    full_name: Optional[str] = None,
-    email: Optional[str] = None,
-    is_active: Optional[bool] = None,
-    is_superuser: Optional[bool] = None,
+    body: AdminUserUpdate,
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
@@ -94,14 +99,14 @@ async def update_user(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    if full_name is not None:
-        user.full_name = full_name
-    if email is not None:
-        user.email = email
-    if is_active is not None:
-        user.is_active = is_active
-    if is_superuser is not None:
-        user.is_superuser = is_superuser
+    if body.full_name is not None:
+        user.full_name = body.full_name
+    if body.email is not None:
+        user.email = body.email
+    if body.is_active is not None:
+        user.is_active = body.is_active
+    if body.is_superuser is not None:
+        user.is_superuser = body.is_superuser
 
     db.commit()
     db.refresh(user)

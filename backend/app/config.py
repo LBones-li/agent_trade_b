@@ -1,6 +1,7 @@
 """
 Application configuration using Pydantic Settings
 """
+import secrets
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -12,7 +13,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Trade AI Agent"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
-    SECRET_KEY: str = "your-secret-key-change-in-production"
+    SECRET_KEY: str = secrets.token_urlsafe(32)
     START_MINIMAL: bool = False
 
     # Server

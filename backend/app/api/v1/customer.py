@@ -2,7 +2,7 @@
 客户管理相关API
 """
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
@@ -146,7 +146,7 @@ async def delete_customer(
 
 @router.post("/bulk")
 async def bulk_create_customers(
-    customers: List[CustomerCreate],
+    customers: List[CustomerCreate] = Body(..., max_length=500),
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):

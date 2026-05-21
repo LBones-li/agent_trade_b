@@ -1,10 +1,13 @@
 """
 WhatsApp 发送 API
 """
-from fastapi import APIRouter, Depends, Query
+import hashlib
+import hmac
+from fastapi import APIRouter, Depends, Query, Request, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.config import settings
 from app.core.security import get_current_active_user
 from app.schemas.whatsapp import (
     WhatsAppTextRequest,
@@ -147,6 +150,15 @@ async def verify_webhook(
 
 
 @router.post("/webhook")
-async def handle_webhook(payload: dict):
-    """处理 WhatsApp Webhook 回调"""
+async def handle_webhook(request: Request):
+    """处理 WhatsApp Webhook 回调（带签名验证）"""
+    app_secret = settings.WHATSAPP_WEBHOOK_VERIFY_TOKEN
+    if app_secret:
+        signature = request.headers.get("X-Hub-Signature-256", "")
+        body = await request.body()
+        expected = "sha256=" + hmac.new(
+            app_secret.encode(), body, hashlib.sha256
+        ).hexdigest()
+        if not hmac.compare_digest(signature, expected):
+            raise HTTPException(status_code=403, detail="Invalid signature")
     return {"status": "ok"}
