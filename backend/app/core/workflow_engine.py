@@ -97,7 +97,7 @@ class WorkflowDefinition:
                     "name": s.name,
                     "skill_name": s.skill_name,
                     "config": s.config,
-                    "condition": s.condition.value,
+                    "condition": s.condition.value if isinstance(s.condition, StepCondition) else s.condition,
                     "condition_expression": s.condition_expression,
                     "retry_on_failure": s.retry_on_failure,
                     "max_retries": s.max_retries,

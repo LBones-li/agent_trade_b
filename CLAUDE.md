@@ -88,6 +88,9 @@ backend/app/
 
 ## 环境配置
 
-- 环境变量模板: `.env.example`（复制为 `.env` 后修改）
-- Docker 环境变量: `docker/.env.docker`
-- 项目配置: `backend/app/config.py`
+- 环境变量模板: `.env.example`（唯一提交的模板文件）
+- 开发环境: `.env.dev`（从 `.env.example` 复制，gitignore）
+- 环境选择: `APP_ENV=dev|staging|prod`（Docker Compose 和 Pydantic 共用）
+- 初始化脚本: `scripts/init-env.sh`（一键生成 `.env.dev`）
+- 配置加载: `backend/app/config.py`（从项目根目录读取 `.env.{APP_ENV}`）
+- Docker 通过 YAML 锚点 `x-common-env` 统一注入环境变量，服务发现 URL（db/redis）自动覆盖 localhost

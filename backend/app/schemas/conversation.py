@@ -3,7 +3,7 @@
 """
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from enum import Enum
 
 
@@ -33,8 +33,7 @@ class ConversationResponse(BaseModel):
     updated_at: datetime
     last_message_at: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MessageCreate(BaseModel):
@@ -61,8 +60,7 @@ class MessageResponse(BaseModel):
     suggested_actions: List[str]
     attachments: List[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ConversationWithMessagesResponse(ConversationResponse):

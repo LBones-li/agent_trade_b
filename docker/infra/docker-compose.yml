@@ -3,8 +3,6 @@ services:
     image: postgres:15-alpine
     container_name: trade_ai_db
     restart: unless-stopped
-    env_file:
-      - ../.env.docker
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-trade_ai}
       POSTGRES_USER: ${POSTGRES_USER:-admin}
@@ -25,15 +23,13 @@ services:
     image: redis:7-alpine
     container_name: trade_ai_redis
     restart: unless-stopped
-    env_file:
-      - ../.env.docker
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-changeme}
     volumes:
       - redis_data:/data
     ports:
       - "${REDIS_PORT:-6379}:6379"
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-changeme}", "ping"]
       interval: 10s
       timeout: 3s
       retries: 3

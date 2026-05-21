@@ -134,7 +134,6 @@ class TestAuthAPI:
 class TestCustomerAPI:
     """客户 API 测试"""
 
-    @pytest.mark.xfail(reason="Customer model missing 'tags' field")
     def test_create_customer(self, client, auth_headers):
         """测试创建客户"""
         resp = client.post("/api/v1/customers", headers=auth_headers, json={
@@ -274,7 +273,6 @@ class TestWorkflowAPI:
         resp = client.get("/api/v1/workflows", headers=auth_headers)
         assert resp.status_code == 200
 
-    @pytest.mark.xfail(reason="Workflow enum serialization issue")
     def test_create_workflow(self, client, auth_headers):
         """测试创建工作流"""
         resp = client.post("/api/v1/workflows", headers=auth_headers, json={

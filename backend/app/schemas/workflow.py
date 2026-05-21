@@ -3,24 +3,10 @@
 """
 from datetime import datetime
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
-from enum import Enum
+from uuid import UUID
+from pydantic import BaseModel, Field, ConfigDict
 
-
-class WorkflowStatusEnum(str, Enum):
-    DRAFT = "draft"
-    ACTIVE = "active"
-    PAUSED = "paused"
-    ARCHIVED = "archived"
-
-
-class ExecutionStatusEnum(str, Enum):
-    PENDING = "pending"
-    RUNNING = "running"
-    PAUSED = "paused"
-    COMPLETED = "completed"
-    FAILED = "failed"
-    CANCELLED = "cancelled"
+from app.models.base import WorkflowStatus as WorkflowStatusEnum, ExecutionStatus as ExecutionStatusEnum
 
 
 class StepDefinitionSchema(BaseModel):
@@ -63,7 +49,7 @@ class WorkflowUpdate(BaseModel):
 
 
 class WorkflowResponse(BaseModel):
-    id: str
+    id: UUID
     name: str
     description: Optional[str]
     status: WorkflowStatusEnum
@@ -73,8 +59,7 @@ class WorkflowResponse(BaseModel):
     config_json: Dict[str, Any]
     user_id: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class WorkflowExecuteRequest(BaseModel):
@@ -83,8 +68,8 @@ class WorkflowExecuteRequest(BaseModel):
 
 
 class ExecutionResponse(BaseModel):
-    id: str
-    workflow_id: str
+    id: UUID
+    workflow_id: UUID
     status: ExecutionStatusEnum
     current_step: Optional[str]
     started_at: Optional[datetime]
@@ -94,8 +79,7 @@ class ExecutionResponse(BaseModel):
     failed_steps: List[str]
     metrics: Dict[str, Any]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ExecutionInterruptRequest(BaseModel):
