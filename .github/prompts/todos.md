@@ -4,11 +4,11 @@
 
 ## 进行中
 
-- [ ] 修复中危/低危安全问题（9+7项）
 - [ ] 补充项目具体开发规范
 
 ## 已完成
 
+- [x] 修复18个中危/低危安全问题（异常泄露/密码策略/路径遍历/速率限制/PyJWT迁移等）(2026-05-25)
 - [x] 修复4个后端Bug（Customer tags/Workflow enum/SQLAlchemy deprecation/Pydantic ConfigDict）(2026-05-21)
 - [x] 第三方API部署教程手册（621行，覆盖17个服务）(2026-05-21)
 - [x] 修复6项高危API安全漏洞（SECRET_KEY/提权/Webhook签名/敏感字段/批量限制）(2026-05-21)
