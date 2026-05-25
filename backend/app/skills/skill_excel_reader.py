@@ -213,8 +213,16 @@ class ExcelReaderSkill(BaseSkill):
             upload_dir = settings.UPLOAD_DIR
             file_path = os.path.join(upload_dir, file_path)
 
-        if not os.path.exists(file_path):
-            raise FileNotFoundError(f"File not found: {file_path}")
+        # Prevent path traversal: normalize and verify within upload directory
+        real_path = os.path.realpath(file_path)
+        upload_dir_real = os.path.realpath(settings.UPLOAD_DIR)
+        if not real_path.startswith(upload_dir_real + os.sep) and real_path != upload_dir_real:
+            raise ValueError("Access denied: path is outside the allowed directory")
+
+        if not os.path.exists(real_path):
+            raise FileNotFoundError("File not found")
+
+        file_path = real_path
 
         sheet_name = input_data.get("sheet_name")
         sheet_index = input_data.get("sheet_index")

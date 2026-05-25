@@ -171,10 +171,12 @@ async def execute_skill(
             execution_time=skill.get_execution_time()
         )
     except Exception as e:
+        import logging
+        logging.getLogger(__name__).error("Skill execution failed: %s", e, exc_info=True)
         return SkillExecuteResponse(
             success=False,
             skill_name=skill_name,
-            error=str(e),
+            error="Skill execution failed",
             execution_time=skill.get_execution_time()
         )
 

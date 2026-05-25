@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 from typing import Dict, Any, Optional, List
 from datetime import datetime
 import json
-import traceback
+import logging
 from enum import Enum
 
 from app.core.context import ExecutionContext
@@ -151,12 +151,11 @@ class BaseSkill(ABC):
         self._end_time = datetime.utcnow()
         context.add_step(f"{self.name}_failed")
 
-        # Log the error
-        error_msg = f"Skill {self.name} failed: {str(error)}"
-        if settings.DEBUG:
-            error_msg += f"\n{traceback.format_exc()}"
-
-        context.set_error(error_msg, traceback.format_exc() if settings.DEBUG else None)
+        # Log the error (traceback only in server logs, never in response)
+        logger = logging.getLogger(__name__)
+        logger.error("Skill %s failed: %s", self.name, error, exc_info=True)
+        error_msg = f"Skill {self.name} failed: An internal error occurred"
+        context.set_error(error_msg, None)
 
     def on_skip(self, context: ExecutionContext, reason: str):
         """

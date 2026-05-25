@@ -181,9 +181,11 @@ async def reply_to_conversation(
                 }
 
         except Exception as e:
+            import logging
+            logging.getLogger(__name__).error("Reply generation failed: %s", e, exc_info=True)
             yield {
                 "type": "error",
-                "error": str(e)
+                "error": "Failed to generate reply"
             }
 
     return StreamingResponse(

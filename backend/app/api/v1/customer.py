@@ -45,9 +45,11 @@ async def list_customers(
     if intent_level:
         query = query.filter(Customer.intent_level == intent_level)
     if search:
+        # Escape LIKE wildcards to prevent pattern injection
+        escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.filter(
-            (Customer.username.ilike(f"%{search}%")) |
-            (Customer.email.ilike(f"%{search}%"))
+            (Customer.username.ilike(f"%{escaped}%", escape="\\")) |
+            (Customer.email.ilike(f"%{escaped}%", escape="\\"))
         )
 
     # Count total

@@ -212,7 +212,9 @@ async def execute_workflow(
             ):
                 yield f"data: {json.dumps(update)}\n\n"
         except Exception as e:
-            yield f"data: {json.dumps({'type': 'error', 'error': str(e)})}\n\n"
+            import logging
+            logging.getLogger(__name__).error("Workflow execution failed: %s", e, exc_info=True)
+            yield f"data: {json.dumps({'type': 'error', 'error': 'Workflow execution failed'})}\n\n"
 
     return StreamingResponse(
         execution_generator(),

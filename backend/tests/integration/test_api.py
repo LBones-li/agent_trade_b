@@ -50,14 +50,14 @@ def admin_token(client):
     client.post("/api/v1/auth/register", json={
         "username": "testadmin",
         "email": "testadmin@test.com",
-        "password": "test123456",
+        "password": "Test123456",
         "full_name": "Test Admin"
     })
 
     # 登录获取 token
     resp = client.post("/api/v1/auth/login/json", json={
         "username": "testadmin",
-        "password": "test123456"
+        "password": "Test123456"
     })
     assert resp.status_code == 200
     data = resp.json()
@@ -80,7 +80,7 @@ class TestAuthAPI:
         resp = client.post("/api/v1/auth/register", json={
             "username": "newuser",
             "email": "newuser@test.com",
-            "password": "password123",
+            "password": "Password123",
             "full_name": "New User"
         })
         assert resp.status_code == 200
@@ -92,7 +92,7 @@ class TestAuthAPI:
         resp = client.post("/api/v1/auth/register", json={
             "username": "newuser",
             "email": "newuser2@test.com",
-            "password": "password123"
+            "password": "Password123"
         })
         # API returns 409 Conflict for duplicate registration
         assert resp.status_code in (200, 400, 409, 422, 500)
@@ -101,7 +101,7 @@ class TestAuthAPI:
         """测试登录成功"""
         resp = client.post("/api/v1/auth/login/json", json={
             "username": "testadmin",
-            "password": "test123456"
+            "password": "Test123456"
         })
         # API may return 200 or 401 depending on implementation
         if resp.status_code == 200:

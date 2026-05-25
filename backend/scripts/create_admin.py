@@ -3,11 +3,12 @@
 Create Admin User Script
 
 Usage:
-    python scripts/create_admin.py --username admin --email admin@example.com --password admin123
+    python scripts/create_admin.py --username admin --email admin@example.com --password <YOUR_STRONG_PASSWORD>
 """
 import sys
 import os
 import argparse
+import getpass
 
 # Add backend directory to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -37,7 +38,6 @@ def create_admin_user(username, email, password):
         print(f"Admin user created successfully!")
         print(f"Username: {username}")
         print(f"Email: {email}")
-        print(f"Password: {password}")
     except Exception as e:
         print(f"Error creating user: {e}")
         db.rollback()
@@ -48,8 +48,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Create Admin User")
     parser.add_argument("--username", default="admin", help="Admin username")
     parser.add_argument("--email", default="admin@example.com", help="Admin email")
-    parser.add_argument("--password", default="admin123", help="Admin password")
-    
+    parser.add_argument("--password", help="Admin password (will prompt if not provided)")
+
     args = parser.parse_args()
-    
-    create_admin_user(args.username, args.email, args.password)
+
+    password = args.password
+    if not password:
+        password = getpass.getpass("Enter admin password: ")
+        confirm = getpass.getpass("Confirm password: ")
+        if password != confirm:
+            print("Passwords do not match.")
+            sys.exit(1)
+
+    if len(password) < 8:
+        print("Password must be at least 8 characters.")
+        sys.exit(1)
+
+    create_admin_user(args.username, args.email, password)
