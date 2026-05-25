@@ -10,7 +10,9 @@ Skill 5: 自动化触达发送
 import asyncio
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta
-import random
+import secrets
+
+_secrets_random = secrets.SystemRandom()
 
 from app.core.skill_base import BaseSkill, register_skill
 from app.core.context import ExecutionContext
@@ -147,7 +149,7 @@ class AutoSenderSkill(BaseSkill):
         # Initialize account pool
         if enable_rotation and accounts:
             self._account_pool = accounts.copy()
-            random.shuffle(self._account_pool)
+            _secrets_random.shuffle(self._account_pool)
 
         results = []
         success_count = 0
@@ -397,7 +399,7 @@ class AutoSenderSkill(BaseSkill):
         # Calculate random delay
         interval_min = schedule.get("interval_min", 30)
         interval_max = schedule.get("interval_max", 120)
-        delay_minutes = random.randint(interval_min, interval_max)
+        delay_minutes = _secrets_random.randint(interval_min, interval_max)
 
         # Calculate send time
         now = datetime.utcnow() + timedelta(minutes=delay_minutes)
@@ -411,7 +413,7 @@ class AutoSenderSkill(BaseSkill):
         interval_min = schedule.get("interval_min", 30) if schedule else 30
         interval_max = schedule.get("interval_max", 120) if schedule else 120
 
-        delay = random.randint(interval_min, interval_max)
+        delay = _secrets_random.randint(interval_min, interval_max)
         await asyncio.sleep(delay)
 
 

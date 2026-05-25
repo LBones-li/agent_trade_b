@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Trade AI Agent"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
-    SECRET_KEY: str = secrets.token_urlsafe(32)
+    SECRET_KEY: str = ""  # Must be set via environment variable
     START_MINIMAL: bool = False
 
     # Server
@@ -112,3 +112,10 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+# Validate SECRET_KEY at startup
+if not settings.SECRET_KEY or settings.SECRET_KEY == "":
+    raise RuntimeError(
+        "SECRET_KEY must be set via environment variable or .env file. "
+        "Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(64))\""
+    )

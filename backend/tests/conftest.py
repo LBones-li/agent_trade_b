@@ -6,6 +6,7 @@ import pytest
 
 # Force SQLite for tests BEFORE importing app
 os.environ["DATABASE_URL"] = "sqlite:///./test.db"
+os.environ.setdefault("SECRET_KEY", "test-secret-key-for-testing-only-32chars!")
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine

@@ -98,7 +98,7 @@ class TestSMTPEmailService:
             )
 
             assert result["success"] is False
-            assert "Connection refused" in result["error"]
+            assert "Failed to send email" in result["error"]
 
     @pytest.mark.asyncio
     async def test_send_bulk_emails(self):

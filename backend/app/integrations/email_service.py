@@ -124,10 +124,12 @@ class SMTPEmailService(EmailService):
             }
 
         except Exception as e:
+            import logging
+            logging.getLogger(__name__).error("SMTP send failed: %s", e, exc_info=True)
             return {
                 "success": False,
                 "to": to,
-                "error": str(e)
+                "error": "Failed to send email"
             }
 
     async def send_bulk_emails(

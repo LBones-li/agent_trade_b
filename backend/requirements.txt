@@ -16,30 +16,30 @@ hiredis>=2.2.3
 
 # Task Queue
 celery==5.3.6
-flower==2.0.1
+flower>=2.0.1
 
 # AI & LangChain
-langgraph
-langchain
-langchain-openai
-langchain-community
-chromadb
-tiktoken
-dashscope
-openai
+langgraph>=0.2.0
+langchain>=0.3.0
+langchain-openai>=0.2.0
+langchain-community>=0.3.0
+chromadb>=0.5.0
+tiktoken>=0.7.0
+dashscope>=1.17.0
+openai>=1.40.0
 
 # Data Processing
-pandas
-openpyxl
+pandas>=2.2.0
+openpyxl>=3.1.0
 
 # Email & Communication
 aiohttp>=3.9.1
 aiosmtplib
 
 # Authentication
-python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
-python-multipart==0.0.6
+PyJWT>=2.8.0
+passlib[bcrypt]>=1.7.4
+python-multipart>=0.0.9
 
 # WebSocket
 websockets>=12.0
@@ -49,6 +49,7 @@ httpx>=0.26.0
 pytz==2024.1
 python-dateutil==2.8.2
 tenacity==8.2.3
+slowapi>=0.1.9
 
 # Third-party APIs
 google-api-python-client==2.108.0
