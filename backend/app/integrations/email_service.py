@@ -111,11 +111,18 @@ class SMTPEmailService(EmailService):
 
         # Send
         try:
-            with smtplib.SMTP(self.host, self.port) as server:
-                if self.use_tls:
-                    server.starttls()
-                server.login(self.username, self.password)
-                server.send_message(msg)
+            if self.port == 465:
+                # SSL connection (e.g., QQ SMTP)
+                with smtplib.SMTP_SSL(self.host, self.port) as server:
+                    server.login(self.username, self.password)
+                    server.send_message(msg)
+            else:
+                # TLS connection (e.g., Gmail SMTP)
+                with smtplib.SMTP(self.host, self.port) as server:
+                    if self.use_tls:
+                        server.starttls()
+                    server.login(self.username, self.password)
+                    server.send_message(msg)
 
             return {
                 "success": True,
