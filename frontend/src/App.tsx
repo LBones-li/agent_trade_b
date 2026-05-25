@@ -13,6 +13,7 @@ import Conversations from './views/Conversations'
 import ConversationDetail from './views/ConversationDetail'
 import Analytics from './views/Analytics'
 import Settings from './views/Settings'
+import Knowledge from './views/Knowledge'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((s) => !!s.token)
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="conversations" element={<Conversations />} />
         <Route path="conversations/:id" element={<ConversationDetail />} />
         <Route path="analytics" element={<Analytics />} />
+        <Route path="knowledge" element={<Knowledge />} />
         <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

@@ -8,6 +8,7 @@ import {
   MessageOutlined,
   BarChartOutlined,
   SettingOutlined,
+  DatabaseOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   LogoutOutlined,
@@ -26,6 +27,7 @@ const menuItems = [
   { key: '/customers', icon: <UserOutlined />, label: 'Customers' },
   { key: '/conversations', icon: <MessageOutlined />, label: 'Conversations' },
   { key: '/analytics', icon: <BarChartOutlined />, label: 'Analytics' },
+  { key: '/knowledge', icon: <DatabaseOutlined />, label: '知识库' },
   { key: '/settings', icon: <SettingOutlined />, label: 'Settings' },
 ]
 
