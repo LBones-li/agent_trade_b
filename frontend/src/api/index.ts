@@ -13,6 +13,33 @@ const refreshApi = axios.create({
   timeout: 10000,
 })
 
+// Refresh lock - prevents concurrent refresh requests (issue #3)
+let refreshPromise: Promise<string> | null = null
+
+function doRefresh(refreshToken: string): Promise<string> {
+  if (!refreshPromise) {
+    refreshPromise = refreshApi
+      .post('/api/v1/auth/refresh', { refresh_token: refreshToken })
+      .then((resp) => {
+        const newToken = resp.data.access_token
+        if (!newToken) throw new Error('刷新响应中未包含 access_token')
+        localStorage.setItem('access_token', newToken)
+        // Save new refresh_token if rotation is enabled (issue #4)
+        const newRefresh = resp.data.refresh_token
+        if (newRefresh) {
+          localStorage.setItem('refresh_token', newRefresh)
+          useAuthStore.setState({ refreshToken: newRefresh })
+        }
+        useAuthStore.setState({ token: newToken })
+        return newToken
+      })
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+  return refreshPromise
+}
+
 // Request interceptor
 api.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token
@@ -34,16 +61,14 @@ api.interceptors.response.use(
         if (refreshToken) {
           config._retry = true
           try {
-            const refreshResp = await refreshApi.post('/api/v1/auth/refresh', { refresh_token: refreshToken })
-            const newToken = refreshResp.data.access_token
-            localStorage.setItem('access_token', newToken)
-            useAuthStore.setState({ token: newToken })
+            const newToken = await doRefresh(refreshToken)
             config.headers.Authorization = `Bearer ${newToken}`
             return api(config)
           } catch {
             // refresh failed, fall through to logout
           }
         }
+        // Issue #5: If retry still 401, or refresh failed, logout
         try {
           await useAuthStore.getState().logout()
           window.location.href = '/login'
