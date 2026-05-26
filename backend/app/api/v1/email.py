@@ -1,11 +1,13 @@
 """
 邮件发送 API
 """
-from fastapi import APIRouter, Depends
+from typing import Optional
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.core.security import get_current_active_user
+from app.models.outreach import OutreachLog
 from app.schemas.email import (
     EmailSendRequest,
     EmailBulkSendRequest,
@@ -62,3 +64,30 @@ async def send_bulk_emails(
         failed_count=failed_count,
         results=email_responses,
     )
+
+
+@router.get("/history")
+async def get_email_history(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    status: Optional[str] = None,
+    current_user=Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """查询邮件发送历史"""
+    query = db.query(OutreachLog).filter(OutreachLog.channel == "email")
+
+    if status:
+        query = query.filter(OutreachLog.status == status)
+
+    total = query.count()
+    items = query.order_by(OutreachLog.created_at.desc()).offset(
+        (page - 1) * page_size
+    ).limit(page_size).all()
+
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }

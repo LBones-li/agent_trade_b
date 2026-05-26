@@ -47,5 +47,9 @@ export { workflowApi } from './workflow'
 export { skillApi } from './skill'
 export { statsApi } from './stats'
 export { conversationApi } from './conversation'
+export { outreachApi } from './outreach'
+export { emailApi } from './email'
+export { whatsappApi } from './whatsapp'
+export { scrapingApi } from './scraping'
 
 export default api
