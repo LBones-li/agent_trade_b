@@ -203,12 +203,29 @@ async def execute_workflow(
 
     agent = get_agent()
 
+    def persist_status(exec_obj):
+        """Persist execution status changes to database"""
+        try:
+            WorkflowService.update_execution_status(
+                db,
+                str(execution.id),
+                exec_obj.status.value,
+                current_step=exec_obj.current_step,
+                completed_steps=exec_obj.completed_steps,
+                failed_steps=exec_obj.failed_steps,
+                error_msg=exec_obj.error_message,
+                finished_at=exec_obj.completed_at,
+            )
+        except Exception:
+            pass
+
     async def execution_generator():
         try:
             async for update in agent.execute_workflow(
                 workflow.name,
                 request.input_data,
-                current_user.id
+                current_user.id,
+                on_status_change=persist_status,
             ):
                 yield f"data: {json.dumps(update)}\n\n"
         except Exception as e:

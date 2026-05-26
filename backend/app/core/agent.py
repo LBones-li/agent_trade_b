@@ -3,7 +3,7 @@ Agent Orchestrator - Main coordinator for the AI Agent system
 """
 import asyncio
 import uuid
-from typing import Dict, Any, Optional, List, AsyncIterator
+from typing import Dict, Any, Optional, List, AsyncIterator, Callable
 from datetime import datetime
 
 from app.core.context import ExecutionContext, MessageContext
@@ -12,7 +12,7 @@ from app.core.workflow_engine import (
     WorkflowEngine,
     WorkflowDefinition,
     WorkflowExecution,
-    WorkflowStatus,
+    ExecutionStatus,
 )
 from app.config import settings
 
@@ -65,6 +65,7 @@ class AgentOrchestrator:
         workflow_name: str,
         input_data: Dict[str, Any],
         user_id: Optional[int] = None,
+        on_status_change: Optional[Callable] = None,
     ) -> AsyncIterator[Dict[str, Any]]:
         """
         Execute a workflow
@@ -73,6 +74,7 @@ class AgentOrchestrator:
             workflow_name: Name of the workflow to execute
             input_data: Input data for the workflow
             user_id: Optional user ID
+            on_status_change: Optional callback for status persistence
 
         Yields:
             Dict with execution status updates
@@ -93,7 +95,7 @@ class AgentOrchestrator:
         }
 
         async for update in self.workflow_engine.execute(
-            workflow, initial_state, execution_id
+            workflow, initial_state, execution_id, on_status_change=on_status_change
         ):
             yield update
 
@@ -154,7 +156,7 @@ class AgentOrchestrator:
 
         elif action == "takeover":
             # Mark execution as paused for manual takeover
-            execution.pause("manual_takeover")
+            execution.pause()
             execution.context.set_state("manual_takeover", True)
             if data:
                 execution.context.set_state("takeover_data", data)
