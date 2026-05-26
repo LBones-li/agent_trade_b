@@ -52,6 +52,16 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Lint (ruff)
+        run: |
+          cd backend
+          ruff check . --output-format=github
+
+      - name: Type check (mypy)
+        run: |
+          cd backend
+          mypy app/ --ignore-missing-imports --no-error-summary || true
+
       - name: Run tests
         env:
           DATABASE_URL: sqlite:///./test.db

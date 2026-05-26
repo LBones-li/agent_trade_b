@@ -1,4 +1,4 @@
-.PHONY: help dev dev-backend dev-frontend install install-backend install-frontend test test-all lint ci \
+.PHONY: help dev dev-backend dev-frontend install install-backend install-frontend test test-all lint lint-backend lint-fix typecheck ci \
 	docker-up docker-down docker-infra docker-backend docker-prod \
 	docker-build docker-build-backend docker-build-frontend \
 	docker-logs docker-logs-backend docker-logs-infra \
@@ -48,7 +48,23 @@ test-e2e-ui: ## 运行 UI E2E 测试
 lint: ## 运行前端 Lint
 	cd frontend && npm run lint
 
+lint-backend: ## 运行后端 Lint (ruff)
+	cd backend && ruff check .
+
+lint-fix: ## 自动修复前后端 Lint 问题
+	cd backend && ruff check --fix .
+	cd frontend && npm run lint:fix
+
+typecheck: ## 运行后端类型检查 (mypy)
+	cd backend && mypy app/ --ignore-missing-imports
+
 ci: ## 本地 CI 检查（等同于 GitHub Actions 流程）
+	@echo "=== Backend Lint (ruff) ==="
+	cd backend && ruff check .
+	@echo ""
+	@echo "=== Backend Type Check (mypy) ==="
+	cd backend && mypy app/ --ignore-missing-imports --no-error-summary || true
+	@echo ""
 	@echo "=== Backend Tests ==="
 	cd backend && pytest tests/ -v --tb=short -x
 	@echo ""

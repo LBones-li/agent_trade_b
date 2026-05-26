@@ -1,0 +1,22 @@
+target-version = "py311"
+line-length = 120
+
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "B",    # flake8-bugbear (含 B006 可变默认值检测)
+    "I",    # isort
+    "UP",   # pyupgrade
+    "S",    # flake8-bandit (安全)
+    "SIM",  # flake8-simplify
+]
+ignore = [
+    "E501",   # 行长度由 formatter 处理
+    "S101",   # 允许 assert（测试需要）
+    "B008",   # 允许 FastAPI Depends 在参数默认值
+]
+
+[lint.per-file-ignores]
+"tests/**/*.py" = ["S", "B"]
+"alembic/**/*.py" = ["E", "B"]
