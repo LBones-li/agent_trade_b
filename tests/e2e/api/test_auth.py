@@ -11,7 +11,7 @@ class TestAuth:
         """Valid credentials return token"""
         resp = api_client.post("/api/v1/auth/login/json", json={
             "username": "admin",
-            "password": "admin123",
+            "password": "Admin123!",
         })
         assert resp.status_code == 200
         data = resp.json()
@@ -21,7 +21,7 @@ class TestAuth:
         """Invalid password returns 401"""
         resp = api_client.post("/api/v1/auth/login/json", json={
             "username": "admin",
-            "password": "wrong",
+            "password": "WrongPass123",
         })
         assert resp.status_code == 401
 
