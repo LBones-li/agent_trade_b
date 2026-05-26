@@ -23,10 +23,11 @@ function SendMessage() {
   const [bulkForm] = Form.useForm()
   const [bulkResult, setBulkResult] = useState<{ total: number; success: number; failed: number } | null>(null)
 
-  const handleSend = async (values: Record<string, unknown>, apiFn: (data: never) => Promise<unknown>) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleSend = async (values: Record<string, unknown>, apiFn: (data: any) => Promise<unknown>) => {
     setSending(true)
     try {
-      await apiFn(values as never)
+      await apiFn(values)
       message.success('发送成功')
     } catch {
       message.error('发送失败')

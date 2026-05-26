@@ -59,7 +59,8 @@ function AddDocument() {
           metadata,
         },
       })
-      const count = res?.output?.count ?? 0
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const count = (res?.output as any)?.count ?? 0
       message.success(`成功添加 ${count} 个文档片段到集合 "${effectiveCollection}"`)
       saveCollection(effectiveCollection)
       setCollections(getStoredCollections())
@@ -190,7 +191,8 @@ function KnowledgeSearch() {
           top_k: topK,
         },
       })
-      setResults(res?.output?.documents || [])
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      setResults(((res?.output as any)?.documents) || [])
       saveCollection(collection)
       setCollections(getStoredCollections())
     } catch {

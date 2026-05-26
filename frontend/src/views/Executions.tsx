@@ -7,6 +7,7 @@ import {
   EyeOutlined,
 } from '@ant-design/icons'
 import { workflowApi } from '../api/workflow'
+import type { WorkflowExecution } from '../types/workflow'
 import type { ColumnsType } from 'antd/es/table'
 
 const { Title } = Typography
@@ -42,11 +43,20 @@ export default function Executions() {
   const fetchExecutions = useCallback(async () => {
     setLoading(true)
     try {
-      await workflowApi.list({ status: filterStatus || undefined })
-      // The workflow list doesn't directly return executions
-      // We'll use the workflow list and show executions from there
-      // For now, we'll show an empty state if no execution data is available
-      setExecutions([])
+      const res = await workflowApi.listExecutions({ status: filterStatus || undefined })
+      const raw = Array.isArray(res) ? res : res.items || []
+      const mapped: Execution[] = raw.map((e: WorkflowExecution) => ({
+        id: e.id,
+        workflow_id: e.workflowName,
+        status: e.status,
+        input_data: {},
+        output_data: {},
+        error_message: e.errorMsg || '',
+        started_at: e.startedAt,
+        completed_at: e.finishedAt || '',
+        created_at: e.startedAt,
+      }))
+      setExecutions(mapped)
     } catch {
       message.error('获取执行记录失败')
     } finally {

@@ -45,7 +45,8 @@ export default function Analytics() {
       statsApi.byPlatform(days),
       statsApi.byCountry(days),
     ]).then(([d, t, p, c]) => {
-      if (d.status === 'fulfilled') setDashboard(d.value)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if (d.status === 'fulfilled') setDashboard(d.value as any)
       if (t.status === 'fulfilled') setTrends(Array.isArray(t.value?.stats) ? t.value.stats : [])
       if (p.status === 'fulfilled') setPlatforms(Array.isArray(p.value?.platforms) ? p.value.platforms : [])
       if (c.status === 'fulfilled') setCountries(Array.isArray(c.value?.countries) ? c.value.countries : [])

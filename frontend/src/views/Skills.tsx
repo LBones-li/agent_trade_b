@@ -48,7 +48,8 @@ export default function Skills() {
     setLoading(true)
     try {
       const data = await skillApi.list(filterCategory || undefined)
-      setSkills(data.skills || [])
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      setSkills((data.skills || []) as any)
       setCategories(data.categories || [])
     } catch {
       message.error('获取技能列表失败')

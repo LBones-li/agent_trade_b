@@ -14,6 +14,8 @@ interface AuthState {
   initialize: () => void
 }
 
+let _fetchingUser = false
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   token: localStorage.getItem('access_token'),
   refreshToken: localStorage.getItem('refresh_token'),
@@ -23,7 +25,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   login: async (credentials) => {
     const data = await authApi.login(credentials)
-    const token = data.access_token || data.token
+    const token = (data.access_token || data.token)!
     const refresh = data.refresh_token
     localStorage.setItem('access_token', token)
     if (refresh) localStorage.setItem('refresh_token', refresh)
@@ -39,6 +41,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   fetchUser: async () => {
+    if (_fetchingUser) return
+    _fetchingUser = true
     try {
       const user = await authApi.me()
       set({ user, isAdmin: !!user.is_superuser })
@@ -46,6 +50,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       localStorage.removeItem('access_token')
       localStorage.removeItem('refresh_token')
       set({ token: null, refreshToken: null, user: null, isAuthenticated: false, isAdmin: false })
+    } finally {
+      _fetchingUser = false
     }
   },
 

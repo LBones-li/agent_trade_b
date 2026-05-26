@@ -6,29 +6,28 @@ import StatCard from '../components/Dashboard/StatCard'
 import RecentActivity from '../components/Dashboard/RecentActivity'
 import ConversionFunnel from '../components/Dashboard/ConversionFunnel'
 import type { HighIntentLead } from '../types/customer'
+import type { DashboardStats, ActivityItem } from '../types/dashboard'
 
 const { Title } = Typography
 
-interface DashboardData {
-  today: Record<string, number>
-  week: Record<string, number>
-  month: Record<string, number>
-  conversion_rate: number
-  avg_response_time: number
-}
-
 export default function Dashboard() {
   const navigate = useNavigate()
-  const [dashboard, setDashboard] = useState<DashboardData | null>(null)
+  const [dashboard, setDashboard] = useState<DashboardStats | null>(null)
   const [leads, setLeads] = useState<HighIntentLead[]>([])
+  const [activities, setActivities] = useState<ActivityItem[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const load = async () => {
       try {
-        const [d, l] = await Promise.allSettled([statsApi.dashboard(), customerApi.highIntent()])
+        const [d, l, a] = await Promise.allSettled([
+          statsApi.dashboard(),
+          customerApi.highIntent(),
+          statsApi.activities(),
+        ])
         if (d.status === 'fulfilled') setDashboard(d.value)
         if (l.status === 'fulfilled') setLeads(Array.isArray(l.value) ? l.value : [])
+        if (a.status === 'fulfilled') setActivities(Array.isArray(a.value) ? a.value : [])
       } finally {
         setLoading(false)
       }
@@ -61,7 +60,7 @@ export default function Dashboard() {
   // Calculate trends from week data
   const calcTrend = (field: string) => {
     if (!week) return 0
-    const val = week[field] ?? 0
+    const val = (week as unknown as Record<string, number>)[field] ?? 0
     return val > 0 ? Math.round(Math.min(val / 10, 20)) : 0
   }
 
@@ -105,7 +104,7 @@ export default function Dashboard() {
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} lg={12}>
           <Card title="Recent Activity" size="small">
-            <RecentActivity />
+            <RecentActivity activities={activities} />
           </Card>
         </Col>
         <Col xs={24} lg={12}>

@@ -25,7 +25,11 @@ class AuthService:
             hashed_password=get_password_hash(password),
         )
         db.add(user)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(user)
         return user
 
@@ -36,7 +40,11 @@ class AuthService:
             raise AuthenticationException("Incorrect username or password")
 
         user.last_login = datetime.utcnow()
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
 
         return {
             "access_token": create_access_token(data={"sub": str(user.id)}),
@@ -69,7 +77,11 @@ class AuthService:
         for key, value in kwargs.items():
             if key in AuthService.ALLOWED_UPDATE_FIELDS and value is not None:
                 setattr(user, key, value)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(user)
         return user
 
@@ -78,4 +90,8 @@ class AuthService:
         if not verify_password(current_password, user.hashed_password):
             raise AuthenticationException("Current password is incorrect")
         user.hashed_password = get_password_hash(new_password)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise

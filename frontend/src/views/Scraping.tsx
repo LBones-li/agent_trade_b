@@ -57,7 +57,8 @@ export default function Scraping() {
         limit: (values.limit as number) || 100,
         account_types: values.account_types as ('creator' | 'brand' | 'mcn' | 'retailer')[] | undefined,
       })
-      const output = res?.output || res
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const output = (res?.output || res) as any
       const customers = output?.customers || []
       setResults(customers)
       setSummary({
@@ -107,7 +108,8 @@ export default function Scraping() {
         source_data_json: { bio: r.bio, source: 'scraping' },
       }))
       const result = await customerApi.bulkCreate(customers)
-      message.success(`导入完成: 新增 ${result.created}, 跳过重复 ${result.duplicates}`)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      message.success(`导入完成: 新增 ${(result as any).created ?? result.length}, 跳过重复 ${(result as any).duplicates ?? 0}`)
       setSelectedRows([])
     } catch {
       message.error('批量导入失败')

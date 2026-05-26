@@ -41,7 +41,11 @@ class WorkflowService:
         """创建工作流"""
         workflow = Workflow(user_id=user_id, **kwargs)
         db.add(workflow)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(workflow)
         return workflow
 
@@ -56,7 +60,11 @@ class WorkflowService:
             if value is not None:
                 setattr(workflow, key, value)
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(workflow)
         return workflow
 
@@ -68,7 +76,11 @@ class WorkflowService:
             return False
 
         db.delete(workflow)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         return True
 
     @staticmethod
@@ -118,7 +130,11 @@ class WorkflowService:
             input_data=input_data or {}
         )
         db.add(execution)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(execution)
         return execution
 
@@ -146,6 +162,10 @@ class WorkflowService:
             if hasattr(execution, key):
                 setattr(execution, key, value)
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(execution)
         return execution

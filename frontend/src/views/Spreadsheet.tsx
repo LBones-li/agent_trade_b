@@ -40,7 +40,8 @@ function ReadSheet() {
         }))
         setColumns(cols)
       }
-      message.success(`读取成功，共 ${res.row_count} 行`)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      message.success(`读取成功，共 ${(res as any).row_count ?? res.values?.length ?? 0} 行`)
     } catch {
       message.error('读取失败，请检查表格ID和权限')
     } finally {
@@ -227,7 +228,8 @@ function ExportData() {
         sheet_name: values.sheet_name as string,
         data: jsonData,
       })
-      message.success(`导出成功，共 ${res.rows} 行`)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      message.success(`导出成功，共 ${(res as any).rows ?? '未知'} 行`)
     } catch {
       message.error('导出失败，请检查表格ID和JSON格式')
     } finally {

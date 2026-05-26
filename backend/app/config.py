@@ -79,6 +79,14 @@ class Settings(BaseSettings):
     # Google Sheets
     GOOGLE_SHEETS_CREDENTIALS: str = ""
 
+    # Feishu (飞书)
+    FEISHU_APP_ID: str = ""
+    FEISHU_APP_SECRET: str = ""
+
+    # DingTalk (钉钉)
+    DINGTALK_APP_KEY: str = ""
+    DINGTALK_APP_SECRET: str = ""
+
     # Security
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30

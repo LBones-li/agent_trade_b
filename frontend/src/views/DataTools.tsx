@@ -45,7 +45,8 @@ function DataCleaner() {
           output_format: values.output_format || 'json',
         },
       })
-      const output = res?.output || res
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const output = (res?.output || res) as any
       setResult({
         stats: output?.stats || {},
         customers: output?.cleaned_customers || [],
@@ -64,7 +65,8 @@ function DataCleaner() {
     setImporting(true)
     try {
       const res = await customerApi.bulkCreate(result.customers as unknown as Parameters<typeof customerApi.bulkCreate>[0])
-      message.success(`导入完成: 新增 ${res.created}, 跳过重复 ${res.duplicates}`)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      message.success(`导入完成: 新增 ${(res as any).created ?? res.length}, 跳过重复 ${(res as any).duplicates ?? 0}`)
     } catch {
       message.error('导入失败')
     } finally {
@@ -172,7 +174,8 @@ function ExcelReader() {
       const res = await skillApi.execute('excel_reader_skill', {
         input_data: inputData,
       })
-      const output = res?.output || res
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const output = (res?.output || res) as any
       setResult({
         customers: output?.customers || [],
         count: output?.count || 0,
@@ -191,7 +194,8 @@ function ExcelReader() {
     setImporting(true)
     try {
       const res = await customerApi.bulkCreate(result.customers as unknown as Parameters<typeof customerApi.bulkCreate>[0])
-      message.success(`导入完成: 新增 ${res.created}, 跳过重复 ${res.duplicates}`)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      message.success(`导入完成: 新增 ${(res as any).created ?? res.length}, 跳过重复 ${(res as any).duplicates ?? 0}`)
     } catch {
       message.error('导入失败')
     } finally {

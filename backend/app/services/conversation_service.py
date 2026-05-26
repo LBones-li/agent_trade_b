@@ -51,7 +51,11 @@ class ConversationService:
             **kwargs
         )
         db.add(conversation)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(conversation)
         return conversation
 
@@ -127,7 +131,11 @@ class ConversationService:
         # Update conversation
         conversation.last_message_at = message.sent_at
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(message)
         return message
 
@@ -149,7 +157,11 @@ class ConversationService:
         conversation.takeover_reason = reason or "manual_takeover"
         conversation.ai_handled = False
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(conversation)
         return conversation
 
@@ -167,7 +179,11 @@ class ConversationService:
         conversation.takeover_reason = None
         conversation.ai_handled = True
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(conversation)
         return conversation
 
@@ -189,6 +205,10 @@ class ConversationService:
         conversation.current_intent = intent
         conversation.intent_confidence = confidence
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(conversation)
         return conversation
