@@ -7,20 +7,20 @@
   },
   "extends": [
     "eslint:recommended",
-    "plugin:vue/vue3-recommended",
     "plugin:@typescript-eslint/recommended"
   ],
-  "parser": "vue-eslint-parser",
+  "parser": "@typescript-eslint/parser",
   "parserOptions": {
-    "parser": "@typescript-eslint/parser",
     "ecmaVersion": 2022,
-    "sourceType": "module"
+    "sourceType": "module",
+    "ecmaFeatures": {
+      "jsx": true
+    }
   },
   "plugins": ["@typescript-eslint"],
   "rules": {
     "@typescript-eslint/no-explicit-any": "off",
-    "@typescript-eslint/no-unused-vars": "warn",
-    "vue/multi-word-component-names": "off"
+    "@typescript-eslint/no-unused-vars": "warn"
   },
   "ignorePatterns": ["dist", "node_modules", "*.d.ts"]
 }
