@@ -51,5 +51,6 @@ export { outreachApi } from './outreach'
 export { emailApi } from './email'
 export { whatsappApi } from './whatsapp'
 export { scrapingApi } from './scraping'
+export { adminApi } from './admin'
 
 export default api

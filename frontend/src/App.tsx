@@ -18,6 +18,9 @@ import Outreach from './views/Outreach'
 import Email from './views/Email'
 import WhatsApp from './views/WhatsApp'
 import Scraping from './views/Scraping'
+import Skills from './views/Skills'
+import Executions from './views/Executions'
+import Admin from './views/Admin'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((s) => !!s.token)
@@ -56,6 +59,9 @@ export default function App() {
         <Route path="email" element={<Email />} />
         <Route path="whatsapp" element={<WhatsApp />} />
         <Route path="scraping" element={<Scraping />} />
+        <Route path="skills" element={<Skills />} />
+        <Route path="executions" element={<Executions />} />
+        <Route path="admin" element={<Admin />} />
         <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

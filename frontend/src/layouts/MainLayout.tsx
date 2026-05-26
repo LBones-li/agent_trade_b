@@ -15,6 +15,7 @@ import {
   BulbOutlined,
   BulbFilled,
   RocketOutlined,
+  CrownOutlined,
 } from '@ant-design/icons'
 import { useAuthStore } from '../stores/auth'
 import { useThemeStore } from '../stores/theme'
@@ -45,8 +46,25 @@ const menuItems = [
       { key: '/whatsapp', label: 'WhatsApp' },
     ],
   },
-  { key: '/workflows', icon: <ApartmentOutlined />, label: '工作流' },
-  { key: '/knowledge', icon: <DatabaseOutlined />, label: 'AI 知识库' },
+  {
+    key: 'workflow-group',
+    icon: <ApartmentOutlined />,
+    label: '工作流',
+    children: [
+      { key: '/workflows', label: '工作流列表' },
+      { key: '/executions', label: '执行监控' },
+    ],
+  },
+  {
+    key: 'knowledge-group',
+    icon: <DatabaseOutlined />,
+    label: 'AI 知识库',
+    children: [
+      { key: '/knowledge', label: '知识库管理' },
+      { key: '/skills', label: 'Skill 配置' },
+    ],
+  },
+  { key: '/admin', icon: <CrownOutlined />, label: '管理后台' },
   { key: '/settings', icon: <SettingOutlined />, label: '系统设置' },
 ]
 
