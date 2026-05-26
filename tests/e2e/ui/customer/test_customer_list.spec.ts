@@ -5,8 +5,8 @@ test.describe('Customer List', () => {
     // Login first
     await page.goto('/login')
     await page.fill('input[id="login_username"], input[placeholder="用户名"]', 'admin')
-    await page.fill('input[id="login_password"], input[type="password"]', 'admin123')
-    await page.click('button:has-text("登录")')
+    await page.fill('input[id="login_password"], input[type="password"]', 'Admin123!')
+    await page.click('button:has-text("登")')
     await expect(page).not.toHaveURL(/login/)
   })
 
@@ -19,7 +19,7 @@ test.describe('Customer List', () => {
     await page.goto('/customers')
     // Wait for table or empty state to appear
     await expect(
-      page.locator('.ant-table, .ant-empty, [class*="customer"]')
+      page.locator('.ant-table, .ant-empty, [class*="customer"]').first()
     ).toBeVisible({ timeout: 10000 })
   })
 })
