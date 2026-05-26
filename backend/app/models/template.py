@@ -19,7 +19,7 @@ class Template(Base):
 
     subject_template = Column(String(255))
     body_template = Column(Text)
-    variables = Column(JSON, default=[])
+    variables = Column(JSON, default=list)
 
     use_count = Column(Integer, default=0)
     success_rate = Column(Float)

@@ -27,7 +27,7 @@ class Account(Base):
     today_sent = Column(Integer, default=0)
     last_reset = Column(DateTime, default=datetime.utcnow)
 
-    labels = Column(JSON, default=[])
+    labels = Column(JSON, default=list)
 
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

@@ -57,7 +57,8 @@ export default function Alerts() {
           webhook_url: values.webhook_url,
         },
       })
-      const output = res?.output || res
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const output = (res?.output || res) as any
       setResult({
         success: output?.success || false,
         channels: output?.channels_used || [],

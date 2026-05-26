@@ -13,6 +13,7 @@ class ConversationService:
     @staticmethod
     def list_conversations(
         db: Session,
+        user_id: Optional[int] = None,
         customer_id: Optional[int] = None,
         platform: Optional[str] = None,
         status: Optional[str] = None,
@@ -20,6 +21,8 @@ class ConversationService:
     ) -> List[Conversation]:
         """列出对话"""
         query = db.query(Conversation)
+        if user_id:
+            query = query.filter(Conversation.user_id == user_id)
 
         if customer_id:
             query = query.filter(Conversation.customer_id == customer_id)
@@ -35,46 +38,46 @@ class ConversationService:
     @staticmethod
     def create_conversation(
         db: Session,
+        user_id: int,
         customer_id: int,
         platform: str,
         **kwargs
     ) -> Conversation:
         """创建对话"""
-        # Check for existing conversation
-        existing = db.query(Conversation).filter(
-            Conversation.customer_id == customer_id,
-            Conversation.platform == platform
-        ).first()
-
-        if existing:
-            raise ValueError("Conversation already exists")
-
         conversation = Conversation(
+            user_id=user_id,
             customer_id=customer_id,
             platform=platform,
             **kwargs
         )
         db.add(conversation)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(conversation)
         return conversation
 
     @staticmethod
-    def get_conversation(db: Session, conversation_id: str) -> Optional[Conversation]:
+    def get_conversation(db: Session, conversation_id: str, user_id: Optional[int] = None) -> Optional[Conversation]:
         """获取对话"""
-        return db.query(Conversation).filter(
-            Conversation.id == conversation_id
-        ).first()
+        query = db.query(Conversation).filter(Conversation.id == conversation_id)
+        if user_id:
+            query = query.filter(Conversation.user_id == user_id)
+        return query.first()
 
     @staticmethod
     def get_conversation_with_messages(
         db: Session,
-        conversation_id: str
+        conversation_id: str,
+        user_id: Optional[int] = None
     ) -> Optional[Dict[str, Any]]:
         """获取对话及消息"""
-        conversation = db.query(Conversation).filter(
-            Conversation.id == conversation_id
-        ).first()
+        query = db.query(Conversation).filter(Conversation.id == conversation_id)
+        if user_id:
+            query = query.filter(Conversation.user_id == user_id)
+        conversation = query.first()
 
         if not conversation:
             return None
@@ -128,7 +131,11 @@ class ConversationService:
         # Update conversation
         conversation.last_message_at = message.sent_at
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(message)
         return message
 
@@ -150,7 +157,11 @@ class ConversationService:
         conversation.takeover_reason = reason or "manual_takeover"
         conversation.ai_handled = False
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(conversation)
         return conversation
 
@@ -168,7 +179,11 @@ class ConversationService:
         conversation.takeover_reason = None
         conversation.ai_handled = True
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(conversation)
         return conversation
 
@@ -190,6 +205,10 @@ class ConversationService:
         conversation.current_intent = intent
         conversation.intent_confidence = confidence
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(conversation)
         return conversation

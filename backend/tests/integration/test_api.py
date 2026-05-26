@@ -95,7 +95,7 @@ class TestAuthAPI:
             "password": "Password123"
         })
         # API returns 409 Conflict for duplicate registration
-        assert resp.status_code in (200, 400, 409, 422, 500)
+        assert resp.status_code in (400, 409, 422)
 
     def test_login_success(self, client):
         """测试登录成功"""
@@ -142,7 +142,7 @@ class TestCustomerAPI:
             "email": "customer@test.com",
             "country": "China"
         })
-        assert resp.status_code in (200, 400, 422, 500)
+        assert resp.status_code in (200, 201)
 
     def test_list_customers(self, client, auth_headers):
         """测试列出客户"""
@@ -154,19 +154,19 @@ class TestCustomerAPI:
     def test_get_customer(self, client, auth_headers):
         """测试获取客户详情"""
         resp = client.get("/api/v1/customers/99999", headers=auth_headers)
-        assert resp.status_code in (200, 404, 500)
+        assert resp.status_code in (200, 404)
 
     def test_update_customer(self, client, auth_headers):
         """测试更新客户"""
         resp = client.put("/api/v1/customers/99999", headers=auth_headers, json={
             "country": "USA"
         })
-        assert resp.status_code in (200, 404, 500)
+        assert resp.status_code in (200, 404)
 
     def test_delete_customer(self, client, auth_headers):
         """测试删除客户"""
         resp = client.delete("/api/v1/customers/99999", headers=auth_headers)
-        assert resp.status_code in (200, 404, 500)
+        assert resp.status_code in (200, 404)
 
     def test_customer_stats(self, client, auth_headers):
         """测试客户统计"""
@@ -289,7 +289,7 @@ class TestWorkflowAPI:
             "transitions": [],
             "variables": {}
         })
-        assert resp.status_code in (200, 400, 422, 500)
+        assert resp.status_code in (200, 201)
 
 
 # ============ 健康检查测试 ============

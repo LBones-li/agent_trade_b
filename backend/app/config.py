@@ -69,6 +69,7 @@ class Settings(BaseSettings):
     WHATSAPP_PHONE_NUMBER_ID: str = ""
     WHATSAPP_ACCESS_TOKEN: str = ""
     WHATSAPP_WEBHOOK_VERIFY_TOKEN: str = ""
+    WHATSAPP_APP_SECRET: str = ""
 
     # Data Service APIs
     APIFY_API_KEY: str = ""
@@ -77,6 +78,14 @@ class Settings(BaseSettings):
 
     # Google Sheets
     GOOGLE_SHEETS_CREDENTIALS: str = ""
+
+    # Feishu (飞书)
+    FEISHU_APP_ID: str = ""
+    FEISHU_APP_SECRET: str = ""
+
+    # DingTalk (钉钉)
+    DINGTALK_APP_KEY: str = ""
+    DINGTALK_APP_SECRET: str = ""
 
     # Security
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days

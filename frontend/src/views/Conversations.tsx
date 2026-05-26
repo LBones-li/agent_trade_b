@@ -42,7 +42,9 @@ export default function Conversations() {
       if (filterPlatform) params.platform = filterPlatform
       if (filterStatus) params.status = filterStatus
       const data = await conversationApi.list(params)
-      setConversations(Array.isArray(data) ? data : data.items || [])
+      const raw = Array.isArray(data) ? data : data.items || []
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      setConversations(raw as any)
     } finally {
       setLoading(false)
     }

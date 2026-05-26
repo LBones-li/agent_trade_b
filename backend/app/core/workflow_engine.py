@@ -521,6 +521,12 @@ class WorkflowEngine:
         finally:
             if execution_id in self._callbacks:
                 del self._callbacks[execution_id]
+            # 限制执行记录数量，防止内存泄漏（状态已通过 _persist_status 持久化）
+            MAX_EXECUTIONS = 100
+            if len(self._executions) > MAX_EXECUTIONS:
+                oldest_keys = list(self._executions.keys())[:len(self._executions) - MAX_EXECUTIONS]
+                for key in oldest_keys:
+                    del self._executions[key]
 
     def _persist_status(
         self,

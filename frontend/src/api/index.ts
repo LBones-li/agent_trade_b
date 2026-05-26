@@ -7,6 +7,12 @@ export const api = axios.create({
   timeout: 30000,
 })
 
+// Standalone instance for token refresh (avoids interceptor loop)
+const refreshApi = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
+  timeout: 10000,
+})
+
 // Request interceptor
 api.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token
@@ -21,9 +27,23 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response) {
-      const { status } = error.response
+      const { status, config } = error.response
 
-      if (status === 401 && useAuthStore.getState().token) {
+      if (status === 401 && useAuthStore.getState().token && !config._retry) {
+        const refreshToken = useAuthStore.getState().refreshToken
+        if (refreshToken) {
+          config._retry = true
+          try {
+            const refreshResp = await refreshApi.post('/api/v1/auth/refresh', { refresh_token: refreshToken })
+            const newToken = refreshResp.data.access_token
+            localStorage.setItem('access_token', newToken)
+            useAuthStore.setState({ token: newToken })
+            config.headers.Authorization = `Bearer ${newToken}`
+            return api(config)
+          } catch {
+            // refresh failed, fall through to logout
+          }
+        }
         try {
           await useAuthStore.getState().logout()
           window.location.href = '/login'

@@ -49,7 +49,11 @@ class CustomerService:
     def create_customer(db: Session, data: dict) -> Customer:
         customer = Customer(**data)
         db.add(customer)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(customer)
         return customer
 
@@ -59,7 +63,11 @@ class CustomerService:
         for key, value in data.items():
             if value is not None:
                 setattr(customer, key, value)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(customer)
         return customer
 
@@ -67,4 +75,8 @@ class CustomerService:
     def delete_customer(db: Session, customer_id: int):
         customer = CustomerService.get_customer(db, customer_id)
         db.delete(customer)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise

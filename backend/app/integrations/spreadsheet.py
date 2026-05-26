@@ -230,10 +230,12 @@ class FeishuSheetService(SpreadsheetService):
         self.app_id = app_id or settings.FEISHU_APP_ID
         self.app_secret = app_secret or settings.FEISHU_APP_SECRET
         self._access_token = None
+        self._token_expires_at = 0.0
 
     async def _get_access_token(self) -> str:
-        """获取访问令牌"""
-        if self._access_token:
+        """获取访问令牌（带过期检查）"""
+        import time
+        if self._access_token and time.time() < self._token_expires_at:
             return self._access_token
 
         url = "https://open.feishu.cn/open-apis/auth/v3/app_access_token/internal"
@@ -247,6 +249,9 @@ class FeishuSheetService(SpreadsheetService):
             response.raise_for_status()
             data = response.json()
             self._access_token = data.get("app_access_token")
+            expire = data.get("expire", 7200)
+            # 提前 5 分钟刷新，避免边界过期
+            self._token_expires_at = time.time() + expire - 300
 
         return self._access_token
 
@@ -348,13 +353,15 @@ class DingtalkSheetService(SpreadsheetService):
         self.app_key = app_key or settings.DINGTALK_APP_KEY
         self.app_secret = app_secret or settings.DINGTALK_APP_SECRET
         self._access_token = None
+        self._token_expires_at = 0.0
 
     async def _get_access_token(self) -> str:
-        """获取访问令牌"""
-        if self._access_token:
+        """获取访问令牌（带过期检查）"""
+        import time
+        if self._access_token and time.time() < self._token_expires_at:
             return self._access_token
 
-        url = f"https://api.dingtalk.com/v1.0/oauth2/accessToken"
+        url = "https://api.dingtalk.com/v1.0/oauth2/accessToken"
 
         payload = {
             "appKey": self.app_key,
@@ -366,6 +373,9 @@ class DingtalkSheetService(SpreadsheetService):
             response.raise_for_status()
             data = response.json()
             self._access_token = data.get("accessToken")
+            expire_in = int(data.get("expireIn", 7200))
+            # 提前 5 分钟刷新，避免边界过期
+            self._token_expires_at = time.time() + expire_in - 300
 
         return self._access_token
 

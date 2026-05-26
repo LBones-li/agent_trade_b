@@ -18,7 +18,7 @@ interface UserRecord {
   id: number
   username: string
   email: string
-  full_name: string
+  full_name?: string
   role: string
   is_active: boolean
   is_superuser: boolean
@@ -36,7 +36,7 @@ function UserManagement() {
     setLoading(true)
     try {
       const data = await adminApi.listUsers()
-      setUsers(Array.isArray(data) ? data : [])
+      setUsers((Array.isArray(data) ? data : []) as UserRecord[])
     } catch {
       message.error('获取用户列表失败')
     } finally {
@@ -206,7 +206,7 @@ function AccountManagement() {
     setLoading(true)
     try {
       const data = await adminApi.listAccounts()
-      setAccounts(Array.isArray(data) ? data : [])
+      setAccounts((Array.isArray(data) ? data : []) as unknown as AccountRecord[])
     } catch {
       message.error('获取账号列表失败')
     } finally {
@@ -355,7 +355,7 @@ function TaskQueue() {
     setLoading(true)
     try {
       const data = await adminApi.listTasks(filterStatus ? { status: filterStatus } : undefined)
-      setTasks(data.tasks || [])
+      setTasks((Array.isArray(data) ? data : (data as Record<string, unknown>).tasks || []) as TaskRecord[])
     } catch {
       message.error('获取任务列表失败')
     } finally {
@@ -415,8 +415,10 @@ function TaskQueue() {
 
 // Tab 4: System
 function SystemPanel() {
-  const [health, setHealth] = useState<Record<string, unknown> | null>(null)
-  const [stats, setStats] = useState<Record<string, number> | null>(null)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [health, setHealth] = useState<any>(null)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [stats, setStats] = useState<any>(null)
   const [loading, setLoading] = useState(false)
 
   const fetchSystem = useCallback(async () => {

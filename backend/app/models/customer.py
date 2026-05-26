@@ -2,7 +2,7 @@
 Customer model
 """
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Text, DateTime, Enum, JSON, Float, Index, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Text, DateTime, Enum, JSON, Float, Index, UniqueConstraint, ForeignKey
 from sqlalchemy.orm import relationship
 
 from app.db import Base
@@ -13,6 +13,7 @@ class Customer(Base):
     __tablename__ = "customers"
 
     id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True)
     username = Column(String(100))
     platform = Column(String(50))
     email = Column(String(255), index=True)
@@ -24,7 +25,7 @@ class Customer(Base):
     follower_count = Column(Integer)
     account_type = Column(String(20))
     intent_level = Column(Enum(IntentLevel))
-    tags_json = Column(JSON, default=[])
+    tags_json = Column(JSON, default=list)
     source_data_json = Column(JSON)
     contact_info = Column(JSON)
     social_links = Column(JSON)
@@ -38,7 +39,7 @@ class Customer(Base):
     last_replied_at = Column(DateTime)
 
     notes = Column(Text)
-    custom_fields = Column(JSON, default={})
+    custom_fields = Column(JSON, default=dict)
 
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

@@ -30,7 +30,7 @@ async def list_conversations(
 ):
     """列出对话"""
     return ConversationService.list_conversations(
-        db, customer_id=customer_id, platform=platform,
+        db, user_id=current_user.id, customer_id=customer_id, platform=platform,
         status=status, limit=limit
     )
 
@@ -45,6 +45,7 @@ async def create_conversation(
     try:
         return ConversationService.create_conversation(
             db,
+            user_id=current_user.id,
             customer_id=conversation.customer_id,
             platform=conversation.platform,
             status=conversation.status if hasattr(conversation, 'status') else None
@@ -60,12 +61,29 @@ async def get_conversation(
     db: Session = Depends(get_db)
 ):
     """获取对话详情及消息"""
-    result = ConversationService.get_conversation_with_messages(db, conversation_id)
+    result = ConversationService.get_conversation_with_messages(db, conversation_id, user_id=current_user.id)
     if not result:
         raise HTTPException(status_code=404, detail="Conversation not found")
 
+    conv = result["conversation"]
     return ConversationWithMessagesResponse(
-        **result["conversation"].__dict__,
+        id=conv.id,
+        customer_id=conv.customer_id,
+        platform=conv.platform,
+        platform_conversation_id=conv.platform_conversation_id,
+        status=conv.status,
+        intent_level_json=conv.intent_level_json,
+        current_intent=conv.current_intent,
+        intent_confidence=conv.intent_confidence,
+        summary=conv.summary,
+        tags=conv.tags,
+        custom_fields=conv.custom_fields,
+        ai_handled=conv.ai_handled,
+        manual_takeover=conv.manual_takeover,
+        takeover_reason=conv.takeover_reason,
+        created_at=conv.created_at,
+        updated_at=conv.updated_at,
+        last_message_at=conv.last_message_at,
         messages=result["messages"]
     )
 
@@ -113,7 +131,7 @@ async def reply_to_conversation(
     db: Session = Depends(get_db)
 ):
     """AI回复对话"""
-    conversation = ConversationService.get_conversation(db, conversation_id)
+    conversation = ConversationService.get_conversation(db, conversation_id, user_id=current_user.id)
     if not conversation:
         raise HTTPException(status_code=404, detail="Conversation not found")
 

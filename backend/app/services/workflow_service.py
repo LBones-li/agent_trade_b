@@ -41,7 +41,11 @@ class WorkflowService:
         """创建工作流"""
         workflow = Workflow(user_id=user_id, **kwargs)
         db.add(workflow)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(workflow)
         return workflow
 
@@ -56,7 +60,11 @@ class WorkflowService:
             if value is not None:
                 setattr(workflow, key, value)
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(workflow)
         return workflow
 
@@ -68,7 +76,11 @@ class WorkflowService:
             return False
 
         db.delete(workflow)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         return True
 
     @staticmethod
@@ -90,15 +102,16 @@ class WorkflowService:
         return query.order_by(WorkflowExecution.started_at.desc()).all()
 
     @staticmethod
-    def get_execution(db: Session, execution_id: str) -> Optional[WorkflowExecution]:
-        """获取执行记录"""
+    def get_execution(db: Session, execution_id: str, user_id: Optional[int] = None) -> Optional[WorkflowExecution]:
+        """获取执行记录（可选：验证工作流归属）"""
         try:
             exec_id = UUID(execution_id) if isinstance(execution_id, str) else execution_id
         except ValueError:
             return None
-        return db.query(WorkflowExecution).filter(
-            WorkflowExecution.id == exec_id
-        ).first()
+        query = db.query(WorkflowExecution).filter(WorkflowExecution.id == exec_id)
+        if user_id:
+            query = query.join(Workflow).filter(Workflow.user_id == user_id)
+        return query.first()
 
     @staticmethod
     def create_execution(
@@ -117,7 +130,11 @@ class WorkflowService:
             input_data=input_data or {}
         )
         db.add(execution)
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(execution)
         return execution
 
@@ -145,6 +162,10 @@ class WorkflowService:
             if hasattr(execution, key):
                 setattr(execution, key, value)
 
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
         db.refresh(execution)
         return execution
