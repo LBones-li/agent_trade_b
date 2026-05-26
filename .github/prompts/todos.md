@@ -8,6 +8,16 @@
 
 ## 已完成
 
+- [x] PR#15: 质量卡点 + 安全修复 + 前端类型安全 + 测试修复（38个文件）(2026-05-27)
+- [x] 自动化质量卡点（ruff/mypy/ESLint/pre-commit/CI pipeline）(2026-05-26)
+- [x] 事务回滚：5个Service共19处db.commit()添加try/except/rollback (2026-05-27)
+- [x] 飞书/钉钉Token缓存过期修复（_token_expires_at跟踪）(2026-05-27)
+- [x] 工作流引擎内存泄漏修复（_executions上限100）(2026-05-27)
+- [x] 前端API类型安全：13个文件添加泛型参数<T> (2026-05-27)
+- [x] Auth Store竞态条件修复（_fetchingUser防护）(2026-05-27)
+- [x] Refresh Token未使用修复（401拦截器先刷新再logout）(2026-05-27)
+- [x] Executions页面空白修复（新增listExecutions接口）(2026-05-27)
+- [x] Dashboard Mock数据修复（改用真实API）(2026-05-27)
 - [x] 修复18个中危/低危安全问题（异常泄露/密码策略/路径遍历/速率限制/PyJWT迁移等）(2026-05-25)
 - [x] 修复4个后端Bug（Customer tags/Workflow enum/SQLAlchemy deprecation/Pydantic ConfigDict）(2026-05-21)
 - [x] 第三方API部署教程手册（621行，覆盖17个服务）(2026-05-21)
