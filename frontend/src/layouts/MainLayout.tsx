@@ -14,6 +14,7 @@ import {
   LogoutOutlined,
   BulbOutlined,
   BulbFilled,
+  RocketOutlined,
 } from '@ant-design/icons'
 import { useAuthStore } from '../stores/auth'
 import { useThemeStore } from '../stores/theme'
@@ -22,13 +23,31 @@ const { Header, Sider, Content } = Layout
 const { Text } = Typography
 
 const menuItems = [
-  { key: '/dashboard', icon: <DashboardOutlined />, label: 'Dashboard' },
-  { key: '/workflows', icon: <ApartmentOutlined />, label: 'Workflows' },
-  { key: '/customers', icon: <UserOutlined />, label: 'Customers' },
-  { key: '/conversations', icon: <MessageOutlined />, label: 'Conversations' },
-  { key: '/analytics', icon: <BarChartOutlined />, label: 'Analytics' },
-  { key: '/knowledge', icon: <DatabaseOutlined />, label: '知识库' },
-  { key: '/settings', icon: <SettingOutlined />, label: 'Settings' },
+  { key: '/dashboard', icon: <DashboardOutlined />, label: '工作台' },
+  { key: '/analytics', icon: <BarChartOutlined />, label: '数据分析' },
+  {
+    key: 'customer-group',
+    icon: <UserOutlined />,
+    label: '客户管理',
+    children: [
+      { key: '/customers', label: '客户列表' },
+      { key: '/outreach', label: '外联记录' },
+    ],
+  },
+  { key: '/conversations', icon: <MessageOutlined />, label: '对话中心' },
+  {
+    key: 'marketing-group',
+    icon: <RocketOutlined />,
+    label: '营销触达',
+    children: [
+      { key: '/scraping', label: '社媒抓取' },
+      { key: '/email', label: '邮件管理' },
+      { key: '/whatsapp', label: 'WhatsApp' },
+    ],
+  },
+  { key: '/workflows', icon: <ApartmentOutlined />, label: '工作流' },
+  { key: '/knowledge', icon: <DatabaseOutlined />, label: 'AI 知识库' },
+  { key: '/settings', icon: <SettingOutlined />, label: '系统设置' },
 ]
 
 export default function MainLayout() {

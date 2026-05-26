@@ -14,6 +14,10 @@ import ConversationDetail from './views/ConversationDetail'
 import Analytics from './views/Analytics'
 import Settings from './views/Settings'
 import Knowledge from './views/Knowledge'
+import Outreach from './views/Outreach'
+import Email from './views/Email'
+import WhatsApp from './views/WhatsApp'
+import Scraping from './views/Scraping'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((s) => !!s.token)
@@ -48,6 +52,10 @@ export default function App() {
         <Route path="conversations/:id" element={<ConversationDetail />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="knowledge" element={<Knowledge />} />
+        <Route path="outreach" element={<Outreach />} />
+        <Route path="email" element={<Email />} />
+        <Route path="whatsapp" element={<WhatsApp />} />
+        <Route path="scraping" element={<Scraping />} />
         <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

@@ -11,4 +11,6 @@ export const customerApi = {
     api.put(`/api/v1/customers/${id}`, data).then((r) => r.data),
   delete: (id: string) => api.delete(`/api/v1/customers/${id}`).then((r) => r.data),
   highIntent: () => api.get('/api/v1/customers/high-intent').then((r) => r.data),
+  bulkCreate: (data: CustomerCreate[]) =>
+    api.post('/api/v1/customers/bulk', data).then((r) => r.data),
 }
