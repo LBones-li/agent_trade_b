@@ -75,7 +75,7 @@ async def get_email_history(
     db: Session = Depends(get_db),
 ):
     """查询邮件发送历史"""
-    query = db.query(OutreachLog).filter(OutreachLog.channel == "email")
+    query = db.query(OutreachLog).filter(OutreachLog.channel == "email", OutreachLog.user_id == current_user.id)
 
     if status:
         query = query.filter(OutreachLog.status == status)

@@ -146,7 +146,7 @@ async def get_whatsapp_history(
     db: Session = Depends(get_db),
 ):
     """查询 WhatsApp 发送历史"""
-    query = db.query(OutreachLog).filter(OutreachLog.channel == "whatsapp")
+    query = db.query(OutreachLog).filter(OutreachLog.channel == "whatsapp", OutreachLog.user_id == current_user.id)
 
     if status:
         query = query.filter(OutreachLog.status == status)
@@ -181,7 +181,7 @@ async def verify_webhook(
 @router.post("/webhook")
 async def handle_webhook(request: Request):
     """处理 WhatsApp Webhook 回调（带签名验证）"""
-    app_secret = settings.WHATSAPP_WEBHOOK_VERIFY_TOKEN
+    app_secret = settings.WHATSAPP_APP_SECRET
     if app_secret:
         signature = request.headers.get("X-Hub-Signature-256", "")
         body = await request.body()

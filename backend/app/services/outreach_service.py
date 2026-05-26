@@ -40,6 +40,7 @@ class OutreachService:
     @staticmethod
     def create_outreach_log(
         db: Session,
+        user_id: int,
         customer_id: int,
         channel: str,
         content: str,
@@ -47,6 +48,7 @@ class OutreachService:
     ) -> OutreachLog:
         """创建外联记录"""
         log = OutreachLog(
+            user_id=user_id,
             customer_id=customer_id,
             channel=channel,
             content=content,

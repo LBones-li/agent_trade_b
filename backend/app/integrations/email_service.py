@@ -4,7 +4,7 @@
 支持SMTP、Gmail API、Outlook API
 """
 from typing import Dict, Any, List, Optional
-import smtplib
+import aiosmtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import httpx
@@ -109,20 +109,20 @@ class SMTPEmailService(EmailService):
             html_part = MIMEText(html, "html", "utf-8")
             msg.attach(html_part)
 
-        # Send
+        # Send (async via aiosmtplib)
         try:
             if self.port == 465:
                 # SSL connection (e.g., QQ SMTP)
-                with smtplib.SMTP_SSL(self.host, self.port) as server:
-                    server.login(self.username, self.password)
-                    server.send_message(msg)
+                async with aiosmtplib.SMTP_SSL(hostname=self.host, port=self.port) as server:
+                    await server.login(self.username, self.password)
+                    await server.send_message(msg)
             else:
                 # TLS connection (e.g., Gmail SMTP)
-                with smtplib.SMTP(self.host, self.port) as server:
+                async with aiosmtplib.SMTP(hostname=self.host, port=self.port) as server:
                     if self.use_tls:
-                        server.starttls()
-                    server.login(self.username, self.password)
-                    server.send_message(msg)
+                        await server.starttls()
+                    await server.login(self.username, self.password)
+                    await server.send_message(msg)
 
             return {
                 "success": True,

@@ -58,11 +58,12 @@ class TestSMTPEmailService:
             password="password",
         )
 
-        mock_server = MagicMock()
-        with patch("smtplib.SMTP") as mock_smtp:
-            mock_smtp.return_value.__enter__ = MagicMock(return_value=mock_server)
-            mock_smtp.return_value.__exit__ = MagicMock(return_value=False)
+        mock_server = AsyncMock()
+        mock_smtp_instance = AsyncMock()
+        mock_smtp_instance.__aenter__ = AsyncMock(return_value=mock_server)
+        mock_smtp_instance.__aexit__ = AsyncMock(return_value=False)
 
+        with patch("aiosmtplib.SMTP", return_value=mock_smtp_instance):
             result = await service.send_email(
                 to="receiver@test.com",
                 subject="Test Subject",
@@ -88,9 +89,10 @@ class TestSMTPEmailService:
             password="password",
         )
 
-        with patch("smtplib.SMTP") as mock_smtp:
-            mock_smtp.return_value.__enter__ = MagicMock(side_effect=Exception("Connection refused"))
+        mock_smtp_instance = AsyncMock()
+        mock_smtp_instance.__aenter__ = AsyncMock(side_effect=Exception("Connection refused"))
 
+        with patch("aiosmtplib.SMTP", return_value=mock_smtp_instance):
             result = await service.send_email(
                 to="receiver@test.com",
                 subject="Test Subject",
@@ -112,11 +114,12 @@ class TestSMTPEmailService:
             password="password",
         )
 
-        mock_server = MagicMock()
-        with patch("smtplib.SMTP") as mock_smtp:
-            mock_smtp.return_value.__enter__ = MagicMock(return_value=mock_server)
-            mock_smtp.return_value.__exit__ = MagicMock(return_value=False)
+        mock_server = AsyncMock()
+        mock_smtp_instance = AsyncMock()
+        mock_smtp_instance.__aenter__ = AsyncMock(return_value=mock_server)
+        mock_smtp_instance.__aexit__ = AsyncMock(return_value=False)
 
+        with patch("aiosmtplib.SMTP", return_value=mock_smtp_instance):
             recipients = [
                 {"email": "user1@test.com", "variables": {"name": "User1"}},
                 {"email": "user2@test.com", "variables": {"name": "User2"}},

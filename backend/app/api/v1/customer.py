@@ -31,7 +31,7 @@ async def list_customers(
     db: Session = Depends(get_db)
 ):
     """列出客户"""
-    query = db.query(Customer)
+    query = db.query(Customer).filter(Customer.user_id == current_user.id)
 
     # Apply filters
     if platform:
@@ -88,6 +88,7 @@ async def create_customer(
         data["tags_json"] = data.pop("tags")
     if "source_data" in data:
         data["source_data_json"] = data.pop("source_data")
+    data["user_id"] = current_user.id
     db_customer = Customer(**data)
     db.add(db_customer)
     db.commit()
@@ -103,7 +104,9 @@ async def get_customer(
     db: Session = Depends(get_db)
 ):
     """获取客户详情"""
-    customer = db.query(Customer).filter(Customer.id == customer_id).first()
+    customer = db.query(Customer).filter(
+        Customer.id == customer_id, Customer.user_id == current_user.id
+    ).first()
 
     if not customer:
         raise HTTPException(status_code=404, detail="Customer not found")
@@ -119,7 +122,9 @@ async def update_customer(
     db: Session = Depends(get_db)
 ):
     """更新客户信息"""
-    customer = db.query(Customer).filter(Customer.id == customer_id).first()
+    customer = db.query(Customer).filter(
+        Customer.id == customer_id, Customer.user_id == current_user.id
+    ).first()
 
     if not customer:
         raise HTTPException(status_code=404, detail="Customer not found")
@@ -144,7 +149,9 @@ async def delete_customer(
     db: Session = Depends(get_db)
 ):
     """删除客户"""
-    customer = db.query(Customer).filter(Customer.id == customer_id).first()
+    customer = db.query(Customer).filter(
+        Customer.id == customer_id, Customer.user_id == current_user.id
+    ).first()
 
     if not customer:
         raise HTTPException(status_code=404, detail="Customer not found")
@@ -176,7 +183,13 @@ async def bulk_create_customers(
             duplicates += 1
             continue
 
-        db_customer = Customer(**customer_data.model_dump())
+        data = customer_data.model_dump()
+        if "tags" in data:
+            data["tags_json"] = data.pop("tags")
+        if "source_data" in data:
+            data["source_data_json"] = data.pop("source_data")
+        data["user_id"] = current_user.id
+        db_customer = Customer(**data)
         db.add(db_customer)
         db.flush()
         created.append(db_customer)
@@ -198,7 +211,9 @@ async def add_tags(
     db: Session = Depends(get_db)
 ):
     """为客户添加标签"""
-    customer = db.query(Customer).filter(Customer.id == customer_id).first()
+    customer = db.query(Customer).filter(
+        Customer.id == customer_id, Customer.user_id == current_user.id
+    ).first()
 
     if not customer:
         raise HTTPException(status_code=404, detail="Customer not found")
@@ -220,7 +235,9 @@ async def remove_tags(
     db: Session = Depends(get_db)
 ):
     """从客户移除标签"""
-    customer = db.query(Customer).filter(Customer.id == customer_id).first()
+    customer = db.query(Customer).filter(
+        Customer.id == customer_id, Customer.user_id == current_user.id
+    ).first()
 
     if not customer:
         raise HTTPException(status_code=404, detail="Customer not found")
@@ -240,16 +257,17 @@ async def get_customer_stats(
     db: Session = Depends(get_db)
 ):
     """获取客户统计概览"""
-    total = db.query(func.count(Customer.id)).scalar()
+    base_query = db.query(Customer).filter(Customer.user_id == current_user.id)
+    total = base_query.count()
 
     # By platform
-    by_platform = db.query(
+    by_platform = base_query.with_entities(
         Customer.platform,
         func.count(Customer.id).label("count")
     ).group_by(Customer.platform).all()
 
     # By country (top 10)
-    by_country = db.query(
+    by_country = base_query.with_entities(
         Customer.country,
         func.count(Customer.id).label("count")
     ).group_by(Customer.country).order_by(
@@ -257,13 +275,13 @@ async def get_customer_stats(
     ).limit(10).all()
 
     # By status
-    by_status = db.query(
+    by_status = base_query.with_entities(
         Customer.status,
         func.count(Customer.id).label("count")
     ).group_by(Customer.status).all()
 
     # By intent level
-    by_intent = db.query(
+    by_intent = base_query.with_entities(
         Customer.intent_level,
         func.count(Customer.id).label("count")
     ).group_by(Customer.intent_level).all()

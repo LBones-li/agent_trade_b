@@ -15,18 +15,19 @@ class Conversation(Base):
     __tablename__ = "conversations"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True)
     customer_id = Column(Integer, ForeignKey("customers.id"))
     platform = Column(String(50))
     platform_conversation_id = Column(String(255))
     status = Column(Enum(ConversationStatus), default=ConversationStatus.ACTIVE)
 
-    intent_level_json = Column(JSON, default={})
+    intent_level_json = Column(JSON, default=dict)
     current_intent = Column(String(50))
     intent_confidence = Column(Float, default=0.0)
 
     summary = Column(Text)
-    tags = Column(JSON, default=[])
-    custom_fields = Column(JSON, default={})
+    tags = Column(JSON, default=list)
+    custom_fields = Column(JSON, default=dict)
 
     ai_handled = Column(Boolean, default=False)
     manual_takeover = Column(Boolean, default=False)
@@ -57,14 +58,14 @@ class Message(Base):
     ai_generated = Column(Boolean, default=False)
     ai_confidence = Column(Float)
     intent_detected = Column(String(50))
-    suggested_actions = Column(JSON, default=[])
+    suggested_actions = Column(JSON, default=list)
 
     sent_at = Column(DateTime, default=datetime.utcnow)
     read_at = Column(DateTime)
     failed_at = Column(DateTime)
     error_message = Column(Text)
 
-    attachments = Column(JSON, default=[])
+    attachments = Column(JSON, default=list)
 
     conversation = relationship("Conversation", back_populates="messages")
 

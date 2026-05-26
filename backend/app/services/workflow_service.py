@@ -90,15 +90,16 @@ class WorkflowService:
         return query.order_by(WorkflowExecution.started_at.desc()).all()
 
     @staticmethod
-    def get_execution(db: Session, execution_id: str) -> Optional[WorkflowExecution]:
-        """获取执行记录"""
+    def get_execution(db: Session, execution_id: str, user_id: Optional[int] = None) -> Optional[WorkflowExecution]:
+        """获取执行记录（可选：验证工作流归属）"""
         try:
             exec_id = UUID(execution_id) if isinstance(execution_id, str) else execution_id
         except ValueError:
             return None
-        return db.query(WorkflowExecution).filter(
-            WorkflowExecution.id == exec_id
-        ).first()
+        query = db.query(WorkflowExecution).filter(WorkflowExecution.id == exec_id)
+        if user_id:
+            query = query.join(Workflow).filter(Workflow.user_id == user_id)
+        return query.first()
 
     @staticmethod
     def create_execution(

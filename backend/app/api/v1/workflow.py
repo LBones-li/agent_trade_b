@@ -246,7 +246,7 @@ async def get_execution(
     db: Session = Depends(get_db)
 ):
     """获取执行状态"""
-    execution = WorkflowService.get_execution(db, execution_id)
+    execution = WorkflowService.get_execution(db, execution_id, user_id=current_user.id)
     if not execution:
         raise HTTPException(status_code=404, detail="Execution not found")
     return execution

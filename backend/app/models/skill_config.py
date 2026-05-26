@@ -14,7 +14,7 @@ class SkillConfig(Base):
     skill_name = Column(String(100), nullable=False, index=True)
     user_id = Column(Integer, nullable=False, index=True)
     enabled = Column(Boolean, default=True)
-    config = Column(JSON, default={})
+    config = Column(JSON, default=dict)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

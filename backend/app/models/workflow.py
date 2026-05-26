@@ -19,10 +19,10 @@ class Workflow(Base):
     description = Column(Text)
     status = Column(Enum(WorkflowStatus), default=WorkflowStatus.DRAFT)
     config_json = Column(JSON)
-    variables = Column(JSON, default={})
+    variables = Column(JSON, default=dict)
     user_id = Column(Integer, ForeignKey("users.id"))
     version = Column(String(20), default="1.0.0")
-    tags = Column(JSON, default=[])
+    tags = Column(JSON, default=list)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -48,10 +48,10 @@ class WorkflowExecution(Base):
     output_data = Column(JSON)
     started_at = Column(DateTime, default=datetime.utcnow)
     finished_at = Column(DateTime)
-    completed_steps = Column(JSON, default=[])
-    failed_steps = Column(JSON, default=[])
-    paused_steps = Column(JSON, default=[])
-    metrics = Column(JSON, default={})
+    completed_steps = Column(JSON, default=list)
+    failed_steps = Column(JSON, default=list)
+    paused_steps = Column(JSON, default=list)
+    metrics = Column(JSON, default=dict)
 
     workflow = relationship("Workflow", back_populates="executions")
 

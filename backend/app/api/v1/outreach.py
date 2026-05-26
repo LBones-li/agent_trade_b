@@ -37,7 +37,7 @@ async def list_outreach_logs(
     db: Session = Depends(get_db),
 ):
     """列出外联记录"""
-    query = db.query(OutreachLog)
+    query = db.query(OutreachLog).filter(OutreachLog.user_id == current_user.id)
 
     if customer_id:
         query = query.filter(OutreachLog.customer_id == customer_id)
@@ -81,6 +81,7 @@ async def create_outreach_log(
     """创建外联记录"""
     return OutreachService.create_outreach_log(
         db,
+        user_id=current_user.id,
         customer_id=data.customer_id,
         channel=data.channel,
         content=data.content,

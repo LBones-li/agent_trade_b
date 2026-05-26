@@ -243,8 +243,9 @@ class QwenProvider(AIProvider):
 
     async def intent_classification(self, text: str) -> Dict[str, Any]:
         """Classify intent of text"""
-        # Use same logic as Tongyi for now
+        # Reuse Tongyi's prompt but with Qwen's own API key
         provider = TongyiProvider()
+        provider.api_key = self.api_key
         return await provider.intent_classification(text)
 
 
