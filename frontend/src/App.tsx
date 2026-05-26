@@ -21,6 +21,9 @@ import Scraping from './views/Scraping'
 import Skills from './views/Skills'
 import Executions from './views/Executions'
 import Admin from './views/Admin'
+import Alerts from './views/Alerts'
+import Spreadsheet from './views/Spreadsheet'
+import DataTools from './views/DataTools'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((s) => !!s.token)
@@ -62,6 +65,9 @@ export default function App() {
         <Route path="skills" element={<Skills />} />
         <Route path="executions" element={<Executions />} />
         <Route path="admin" element={<Admin />} />
+        <Route path="alerts" element={<Alerts />} />
+        <Route path="spreadsheet" element={<Spreadsheet />} />
+        <Route path="data-tools" element={<DataTools />} />
         <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

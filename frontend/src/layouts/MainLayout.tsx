@@ -16,6 +16,7 @@ import {
   BulbFilled,
   RocketOutlined,
   CrownOutlined,
+  ClearOutlined,
 } from '@ant-design/icons'
 import { useAuthStore } from '../stores/auth'
 import { useThemeStore } from '../stores/theme'
@@ -62,6 +63,16 @@ const menuItems = [
     children: [
       { key: '/knowledge', label: '知识库管理' },
       { key: '/skills', label: 'Skill 配置' },
+    ],
+  },
+  {
+    key: 'tools-group',
+    icon: <ClearOutlined />,
+    label: '数据工具',
+    children: [
+      { key: '/spreadsheet', label: '表格管理' },
+      { key: '/data-tools', label: '数据清洗' },
+      { key: '/alerts', label: '告警通知' },
     ],
   },
   { key: '/admin', icon: <CrownOutlined />, label: '管理后台' },

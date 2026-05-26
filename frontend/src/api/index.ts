@@ -52,5 +52,6 @@ export { emailApi } from './email'
 export { whatsappApi } from './whatsapp'
 export { scrapingApi } from './scraping'
 export { adminApi } from './admin'
+export { spreadsheetApi } from './spreadsheet'
 
 export default api
