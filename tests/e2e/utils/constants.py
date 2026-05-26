@@ -8,7 +8,7 @@ FRONTEND_URL = os.getenv("E2E_FRONTEND_URL", "http://localhost:3000")
 
 TEST_ADMIN = {
     "username": "admin",
-    "password": "admin123",
+    "password": "Admin123!",
 }
 
 TEST_CUSTOMER = {

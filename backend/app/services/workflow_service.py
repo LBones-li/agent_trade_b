@@ -2,6 +2,7 @@
 工作流服务层
 """
 from typing import List, Optional, Dict, Any
+from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.models.workflow import Workflow, WorkflowExecution
@@ -26,8 +27,12 @@ class WorkflowService:
     @staticmethod
     def get_workflow(db: Session, workflow_id: str, user_id: int) -> Optional[Workflow]:
         """获取工作流"""
+        try:
+            wf_id = UUID(workflow_id) if isinstance(workflow_id, str) else workflow_id
+        except ValueError:
+            return None
         return db.query(Workflow).filter(
-            Workflow.id == workflow_id,
+            Workflow.id == wf_id,
             Workflow.user_id == user_id,
         ).first()
 
@@ -75,7 +80,11 @@ class WorkflowService:
         """列出执行记录"""
         query = db.query(WorkflowExecution)
         if workflow_id:
-            query = query.filter(WorkflowExecution.workflow_id == workflow_id)
+            try:
+                wf_id = UUID(workflow_id) if isinstance(workflow_id, str) else workflow_id
+            except ValueError:
+                return []
+            query = query.filter(WorkflowExecution.workflow_id == wf_id)
         if status:
             query = query.filter(WorkflowExecution.status == status)
         return query.order_by(WorkflowExecution.started_at.desc()).all()
@@ -83,8 +92,12 @@ class WorkflowService:
     @staticmethod
     def get_execution(db: Session, execution_id: str) -> Optional[WorkflowExecution]:
         """获取执行记录"""
+        try:
+            exec_id = UUID(execution_id) if isinstance(execution_id, str) else execution_id
+        except ValueError:
+            return None
         return db.query(WorkflowExecution).filter(
-            WorkflowExecution.id == execution_id
+            WorkflowExecution.id == exec_id
         ).first()
 
     @staticmethod
@@ -94,8 +107,12 @@ class WorkflowService:
         input_data: Optional[Dict] = None
     ) -> WorkflowExecution:
         """创建执行记录"""
+        try:
+            wf_id = UUID(workflow_id) if isinstance(workflow_id, str) else workflow_id
+        except ValueError:
+            wf_id = workflow_id
         execution = WorkflowExecution(
-            workflow_id=workflow_id,
+            workflow_id=wf_id,
             status=ExecutionStatus.PENDING,
             input_data=input_data or {}
         )
@@ -112,8 +129,12 @@ class WorkflowService:
         **kwargs
     ) -> WorkflowExecution:
         """更新执行状态"""
+        try:
+            exec_id = UUID(execution_id) if isinstance(execution_id, str) else execution_id
+        except ValueError:
+            exec_id = execution_id
         execution = db.query(WorkflowExecution).filter(
-            WorkflowExecution.id == execution_id
+            WorkflowExecution.id == exec_id
         ).first()
 
         if not execution:

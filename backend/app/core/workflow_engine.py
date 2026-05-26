@@ -1,40 +1,20 @@
 """
-Workflow engine based on LangGraph for executing skill pipelines
+Workflow engine for executing skill pipelines
 """
 import asyncio
-import json
+import logging
 from typing import Dict, Any, Optional, List, AsyncIterator, Callable
 from datetime import datetime
 from enum import Enum
 from dataclasses import dataclass, field
 
-try:
-    from langgraph.graph import StateGraph, END
-    from langgraph.checkpoint.sqlite import SqliteSaver
-except ImportError:
-    # Mock classes for missing dependencies
-    class StateGraph:
-        def __init__(self, *args, **kwargs): pass
-        def add_node(self, *args, **kwargs): pass
-        def add_edge(self, *args, **kwargs): pass
-        def set_entry_point(self, *args, **kwargs): pass
-        def compile(self, *args, **kwargs): return self
-        def astream(self, *args, **kwargs): 
-            async def _gen(): 
-                if False: yield {}
-            return _gen()
-    END = "END"
-    class SqliteSaver:
-        def __init__(self, *args, **kwargs): pass
-        @classmethod
-        def from_conn_string(cls, *args, **kwargs): return cls()
-
 from app.core.context import ExecutionContext
 from app.core.skill_base import BaseSkill, SkillRegistry
-from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 
-class WorkflowStatus(Enum):
+class ExecutionStatus(Enum):
     """Workflow execution status"""
     PENDING = "pending"
     RUNNING = "running"
@@ -60,7 +40,7 @@ class StepDefinition:
     skill_name: str
     config: Dict[str, Any] = field(default_factory=dict)
     condition: StepCondition = StepCondition.ALWAYS
-    condition_expression: Optional[str] = None  # For custom conditions
+    condition_expression: Optional[str] = None
     retry_on_failure: bool = True
     max_retries: int = 3
     timeout: Optional[int] = None
@@ -157,9 +137,8 @@ class WorkflowDefinition:
 
 
 class WorkflowExecution:
-    """
-    Represents a single workflow execution
-    """
+    """Represents a single workflow execution"""
+
     def __init__(
         self,
         execution_id: str,
@@ -177,11 +156,11 @@ class WorkflowExecution:
         self.context.input_data = initial_state.get("input_data", {})
         self.context.shared_state = initial_state.get("shared_state", {})
 
-        self.status = WorkflowStatus.PENDING
+        self.status = ExecutionStatus.PENDING
         self.current_step: Optional[str] = None
         self.completed_steps: List[str] = []
         self.failed_steps: List[str] = []
-        self.paused_steps: List[str] = []
+        self.skipped_steps: List[str] = []
 
         self.started_at: Optional[datetime] = None
         self.completed_at: Optional[datetime] = None
@@ -194,36 +173,36 @@ class WorkflowExecution:
 
     def start(self):
         """Mark as started"""
-        self.status = WorkflowStatus.RUNNING
+        self.status = ExecutionStatus.RUNNING
         self.started_at = datetime.utcnow()
 
     def complete(self):
         """Mark as completed"""
-        self.status = WorkflowStatus.COMPLETED
+        self.status = ExecutionStatus.COMPLETED
         self.completed_at = datetime.utcnow()
         self.context.complete()
 
     def fail(self, error: str, stack: Optional[str] = None):
         """Mark as failed"""
-        self.status = WorkflowStatus.FAILED
+        self.status = ExecutionStatus.FAILED
         self.error_message = error
         self.error_stack = stack
         self.context.set_error(error, stack)
 
     def pause(self):
         """Pause execution"""
-        self.status = WorkflowStatus.PAUSED
+        self.status = ExecutionStatus.PAUSED
         self.context.pause()
 
     def resume(self):
         """Resume execution"""
-        self.status = WorkflowStatus.RUNNING
+        self.status = ExecutionStatus.RUNNING
         self.context.resume()
         self._pause_event.set()
 
     def cancel(self):
         """Cancel execution"""
-        self.status = WorkflowStatus.CANCELLED
+        self.status = ExecutionStatus.CANCELLED
         self._cancel_event.set()
 
     async def wait_for_resume(self):
@@ -244,7 +223,7 @@ class WorkflowExecution:
             "current_step": self.current_step,
             "completed_steps": self.completed_steps,
             "failed_steps": self.failed_steps,
-            "paused_steps": self.paused_steps,
+            "skipped_steps": self.skipped_steps,
             "started_at": self.started_at.isoformat() if self.started_at else None,
             "completed_at": self.completed_at.isoformat() if self.completed_at else None,
             "error_message": self.error_message,
@@ -253,13 +232,9 @@ class WorkflowExecution:
 
 
 class WorkflowEngine:
-    """
-    Main workflow engine for executing skill pipelines
-    """
-    def __init__(self, checkpoint_path: Optional[str] = None):
-        self.checkpoint_saver = SqliteSaver.from_conn_string(
-            checkpoint_path or "file:checkpoints?mode=memory&cache=shared"
-        )
+    """Main workflow engine for executing skill pipelines"""
+
+    def __init__(self):
         self._executions: Dict[str, WorkflowExecution] = {}
         self._callbacks: Dict[str, List[Callable]] = {}
 
@@ -275,8 +250,8 @@ class WorkflowEngine:
             for callback in self._callbacks[execution_id]:
                 try:
                     asyncio.create_task(callback(execution))
-                except Exception:
-                    pass
+                except Exception as e:
+                    logger.warning("Callback notification failed for execution %s: %s", execution_id, e)
 
     def validate_definition(self, workflow: WorkflowDefinition) -> List[str]:
         """
@@ -312,6 +287,7 @@ class WorkflowEngine:
         workflow: WorkflowDefinition,
         initial_state: Dict[str, Any],
         execution_id: str,
+        on_status_change: Optional[Callable] = None,
     ) -> AsyncIterator[Dict[str, Any]]:
         """
         Execute a workflow and yield status updates
@@ -320,6 +296,7 @@ class WorkflowEngine:
             workflow: The workflow definition
             initial_state: Initial state for the execution
             execution_id: Unique execution ID
+            on_status_change: Optional callback for status persistence
 
         Yields:
             Dict with execution status updates
@@ -340,18 +317,18 @@ class WorkflowEngine:
 
         # Build execution graph
         step_map = {s.name: s for s in workflow.steps}
-        transition_map: Dict[str, List[str]] = {}
+        transition_map: Dict[str, List[Transition]] = {}
 
-        # Build transition map
         for step in workflow.steps:
             transition_map[step.name] = []
         for transition in workflow.transitions:
             if transition.from_step not in transition_map:
                 transition_map[transition.from_step] = []
-            transition_map[transition.from_step].append(transition.to_step)
+            transition_map[transition.from_step].append(transition)
 
         # Start execution
         execution.start()
+        self._persist_status(execution, on_status_change)
         yield {
             "type": "started",
             "execution_id": execution_id,
@@ -360,13 +337,13 @@ class WorkflowEngine:
         self._notify_callbacks(execution_id, execution)
 
         try:
-            # Execute steps in order (or following transitions)
             current_step_name = workflow.steps[0].name if workflow.steps else None
 
             while current_step_name:
                 # Check for cancellation
                 if execution.is_cancelled():
                     execution.cancel()
+                    self._persist_status(execution, on_status_change)
                     yield {
                         "type": "cancelled",
                         "execution_id": execution_id,
@@ -383,9 +360,8 @@ class WorkflowEngine:
                 execution.current_step = current_step_name
 
                 # Check if step should execute
-                should_execute = self._should_execute_step(step, execution)
-                if not should_execute:
-                    execution.paused_steps.append(current_step_name)
+                if not self._should_execute_step(step, execution):
+                    execution.skipped_steps.append(current_step_name)
                     yield {
                         "type": "step_skipped",
                         "execution_id": execution_id,
@@ -412,17 +388,67 @@ class WorkflowEngine:
                         "error": f"Skill '{step.skill_name}' not found",
                     }
                     execution.fail(f"Skill '{step.skill_name}' not found")
+                    self._persist_status(execution, on_status_change)
                     break
 
-                # Execute skill with timeout
-                try:
-                    timeout = step.timeout or skill.timeout
-                    output = await asyncio.wait_for(skill.run(execution.context), timeout=timeout)
+                # Execute skill with retry logic
+                retries = 0
+                max_retries = step.max_retries if step.retry_on_failure else 0
+                output = None
+                step_succeeded = False
 
-                    # Store output
+                while retries <= max_retries:
+                    try:
+                        timeout = step.timeout or skill.timeout
+                        output = await asyncio.wait_for(
+                            skill.run(execution.context), timeout=timeout
+                        )
+                        step_succeeded = True
+                        break
+
+                    except asyncio.TimeoutError:
+                        retries += 1
+                        if retries <= max_retries:
+                            yield {
+                                "type": "step_retry",
+                                "execution_id": execution_id,
+                                "step": current_step_name,
+                                "retry": retries,
+                                "max_retries": max_retries,
+                                "reason": "timeout",
+                            }
+                        else:
+                            execution.failed_steps.append(current_step_name)
+                            yield {
+                                "type": "step_timeout",
+                                "execution_id": execution_id,
+                                "step": current_step_name,
+                            }
+
+                    except Exception as e:
+                        retries += 1
+                        if retries <= max_retries:
+                            yield {
+                                "type": "step_retry",
+                                "execution_id": execution_id,
+                                "step": current_step_name,
+                                "retry": retries,
+                                "max_retries": max_retries,
+                                "reason": str(e),
+                            }
+                            await asyncio.sleep(min(2 ** retries, 30))
+                        else:
+                            execution.failed_steps.append(current_step_name)
+                            yield {
+                                "type": "step_failed",
+                                "execution_id": execution_id,
+                                "step": current_step_name,
+                                "error": str(e),
+                            }
+
+                if step_succeeded:
                     execution.context.set_output(current_step_name, output)
                     execution.completed_steps.append(current_step_name)
-
                     yield {
                         "type": "step_completed",
                         "execution_id": execution_id,
@@ -430,41 +456,30 @@ class WorkflowEngine:
                         "output": output,
                     }
                     self._notify_callbacks(execution_id, execution)
-
-                    # Move to next step
                     current_step_name = self._get_next_step(current_step_name, transition_map, execution)
-
-                except asyncio.TimeoutError:
-                    execution.failed_steps.append(current_step_name)
-                    yield {
-                        "type": "step_timeout",
-                        "execution_id": execution_id,
-                        "step": current_step_name,
-                    }
-
-                    if step.on_failure_action == "stop":
-                        execution.fail(f"Step '{current_step_name}' timed out")
+                else:
+                    # Handle failure action
+                    self._persist_status(execution, on_status_change)
+                    action = step.on_failure_action or "stop"
+                    if action == "stop":
+                        execution.fail(
+                            f"Step '{current_step_name}' failed after {retries} retries"
+                        )
+                        self._persist_status(execution, on_status_change)
                         break
-                    elif step.on_failure_action == "skip":
-                        current_step_name = self._get_next_step(current_step_name, transition_map, execution)
-
-                except Exception as e:
-                    execution.failed_steps.append(current_step_name)
-                    yield {
-                        "type": "step_failed",
-                        "execution_id": execution_id,
-                        "step": current_step_name,
-                        "error": str(e),
-                    }
-
-                    if step.on_failure_action == "stop":
-                        execution.fail(str(e))
-                        break
-                    elif step.on_failure_action == "skip":
-                        current_step_name = self._get_next_step(current_step_name, transition_map, execution)
+                    elif action == "skip":
+                        current_step_name = self._get_next_step(
+                            current_step_name, transition_map, execution
+                        )
+                    else:
+                        # "continue" - record failure but proceed
+                        current_step_name = self._get_next_step(
+                            current_step_name, transition_map, execution
+                        )
 
                 # Check for pause
-                if execution.status == WorkflowStatus.PAUSED:
+                if execution.status == ExecutionStatus.PAUSED:
+                    self._persist_status(execution, on_status_change)
                     yield {
                         "type": "paused",
                         "execution_id": execution_id,
@@ -480,18 +495,22 @@ class WorkflowEngine:
                         "status": execution.status.value,
                     }
 
-            # Mark as completed
-            execution.complete()
-            yield {
-                "type": "completed",
-                "execution_id": execution_id,
-                "status": execution.status.value,
-                "context": execution.context.to_dict(),
-            }
-            self._notify_callbacks(execution_id, execution)
+            # Mark as completed (only if not already failed/cancelled)
+            if execution.status == ExecutionStatus.RUNNING:
+                execution.complete()
+                self._persist_status(execution, on_status_change)
+                yield {
+                    "type": "completed",
+                    "execution_id": execution_id,
+                    "status": execution.status.value,
+                    "context": execution.context.to_dict(),
+                }
+                self._notify_callbacks(execution_id, execution)
 
         except Exception as e:
+            logger.error("Workflow execution %s failed: %s", execution_id, e, exc_info=True)
             execution.fail(str(e))
+            self._persist_status(execution, on_status_change)
             yield {
                 "type": "error",
                 "execution_id": execution_id,
@@ -500,31 +519,37 @@ class WorkflowEngine:
             self._notify_callbacks(execution_id, execution)
 
         finally:
-            # Clean up
             if execution_id in self._callbacks:
                 del self._callbacks[execution_id]
+
+    def _persist_status(
+        self,
+        execution: WorkflowExecution,
+        on_status_change: Optional[Callable],
+    ):
+        """Persist execution status via callback"""
+        if on_status_change:
+            try:
+                on_status_change(execution)
+            except Exception as e:
+                logger.warning("Failed to persist execution status: %s", e)
 
     def _should_execute_step(self, step: StepDefinition, execution: WorkflowExecution) -> bool:
         """Check if a step should execute based on its condition"""
         if step.condition == StepCondition.ALWAYS:
             return True
-        elif step.condition == StepCondition.ON_SUCCESS:
-            # Execute if previous step succeeded
-            if execution.completed_steps:
-                return True
-            return False
+
+        prev_completed = execution.completed_steps[-1] if execution.completed_steps else None
+        prev_failed = execution.failed_steps[-1] if execution.failed_steps else None
+        prev_skipped = execution.skipped_steps[-1] if execution.skipped_steps else None
+
+        if step.condition == StepCondition.ON_SUCCESS:
+            return prev_completed is not None and prev_failed is None
         elif step.condition == StepCondition.ON_FAILURE:
-            # Execute if previous step failed
-            if execution.failed_steps:
-                return True
-            return False
+            return prev_failed is not None
         elif step.condition == StepCondition.ON_SKIP:
-            # Execute if previous step was skipped
-            if execution.paused_steps:
-                return True
-            return False
+            return prev_skipped is not None
         elif step.condition == StepCondition.CUSTOM:
-            # Evaluate custom expression
             if step.condition_expression:
                 return self._evaluate_condition(step.condition_expression, execution.context)
             return True
@@ -533,40 +558,34 @@ class WorkflowEngine:
     def _get_next_step(
         self,
         current_step: str,
-        transition_map: Dict[str, List[str]],
+        transition_map: Dict[str, List[Transition]],
         execution: WorkflowExecution,
     ) -> Optional[str]:
         """Get the next step to execute"""
-        # Check transitions from current step
         transitions = transition_map.get(current_step, [])
 
-        for transition in transitions:
-            # If there's a condition, evaluate it
-            if transition.condition:
-                if self._evaluate_condition(transition.condition, execution.context):
-                    return transition.to_step
+        for t in transitions:
+            if t.condition:
+                if self._evaluate_condition(t.condition, execution.context):
+                    return t.to_step
             else:
-                # No condition, take the first transition
-                return transition.to_step
+                return t.to_step
 
-        # No transitions, return None (end of workflow)
         return None
 
     def _evaluate_condition(self, expression: str, context: ExecutionContext) -> bool:
         """
         Evaluate a condition expression
 
-        Simple expression evaluation - supports:
+        Supports:
         - state.key == value
         - state.key != value
         - state.key in [value1, value2]
         - state.key contains "substring"
         """
         try:
-            # Extract the key and operator
             expr = expression.strip()
 
-            # Simple parsing for common patterns
             if "==" in expr:
                 key, value = expr.split("==", 1)
                 key = key.strip().replace("state.", "")
@@ -580,7 +599,7 @@ class WorkflowEngine:
             elif " in " in expr:
                 parts = expr.split(" in ", 1)
                 key = parts[0].strip().replace("state.", "")
-                values = parts[1].strip()[1:-1].split(",")  # Remove brackets and split
+                values = parts[1].strip()[1:-1].split(",")
                 values = [v.strip().strip('"\'') for v in values]
                 return str(context.get_state(key)) in values
             elif " contains " in expr:
@@ -589,8 +608,10 @@ class WorkflowEngine:
                 value = parts[1].strip().strip('"\'')
                 return value in str(context.get_state(key, ""))
 
+            logger.warning("Unknown condition operator in expression: '%s'", expression)
             return False
-        except Exception:
+        except Exception as e:
+            logger.warning("Condition evaluation failed for '%s': %s", expression, e)
             return False
 
     def get_execution(self, execution_id: str) -> Optional[WorkflowExecution]:

@@ -32,7 +32,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
-    try { await authApi.logout() } catch {}
+    try { await authApi.logout() } catch { /* ignore logout errors */ }
     localStorage.removeItem('access_token')
     localStorage.removeItem('refresh_token')
     set({ token: null, refreshToken: null, user: null, isAuthenticated: false, isAdmin: false })
