@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { Spin } from 'antd'
 import { useAuthStore } from './stores/auth'
 import { useThemeStore } from './stores/theme'
 import MainLayout from './layouts/MainLayout'
@@ -26,14 +27,18 @@ import Spreadsheet from './views/Spreadsheet'
 import DataTools from './views/DataTools'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
-  const isAuthenticated = useAuthStore((s) => !!s.token)
-  if (!isAuthenticated) return <Navigate to="/login" replace />
+  const token = useAuthStore((s) => s.token)
+  const isLoading = useAuthStore((s) => s.isLoading)
+  if (isLoading) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}><Spin size="large" /></div>
+  if (!token) return <Navigate to="/login" replace />
   return <>{children}</>
 }
 
 function GuestOnly({ children }: { children: React.ReactNode }) {
-  const isAuthenticated = useAuthStore((s) => !!s.token)
-  if (isAuthenticated) return <Navigate to="/dashboard" replace />
+  const token = useAuthStore((s) => s.token)
+  const isLoading = useAuthStore((s) => s.isLoading)
+  if (isLoading) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}><Spin size="large" /></div>
+  if (token) return <Navigate to="/dashboard" replace />
   return <>{children}</>
 }
 

@@ -17,7 +17,10 @@ export default function Login() {
     try {
       await login(values)
       message.success('登录成功')
-      navigate(searchParams.get('redirect') || '/dashboard')
+      // 防止开放重定向：只允许相对路径且不以 // 或 http 开头
+      const redirect = searchParams.get('redirect') || '/dashboard'
+      const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/dashboard'
+      navigate(safeRedirect)
     } catch {
       message.error('用户名或密码错误')
     } finally {

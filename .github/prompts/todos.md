@@ -8,6 +8,8 @@
 
 ## 已完成
 
+- [x] PR#17: ESLint配置修复 + 数据库migration + E2E测试全量通过（212测试）(2026-05-27)
+- [x] PR#16: 事务回滚 + Token缓存 + 内存泄漏 + Auth竞态 + 401刷新 (2026-05-27)
 - [x] PR#15: 质量卡点 + 安全修复 + 前端类型安全 + 测试修复（38个文件）(2026-05-27)
 - [x] 自动化质量卡点（ruff/mypy/ESLint/pre-commit/CI pipeline）(2026-05-26)
 - [x] 事务回滚：5个Service共19处db.commit()添加try/except/rollback (2026-05-27)
