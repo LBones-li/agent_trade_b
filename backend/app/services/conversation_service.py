@@ -95,9 +95,18 @@ class ConversationService:
     def get_messages(
         db: Session,
         conversation_id: str,
-        limit: int = 50
+        limit: int = 50,
+        user_id: Optional[int] = None
     ) -> List[Message]:
         """获取对话消息"""
+        # Verify conversation ownership if user_id provided
+        if user_id is not None:
+            conversation = db.query(Conversation).filter(
+                Conversation.id == conversation_id,
+                Conversation.user_id == user_id
+            ).first()
+            if not conversation:
+                return []
         messages = db.query(Message).filter(
             Message.conversation_id == conversation_id
         ).order_by(Message.sent_at.desc()).limit(limit).all()
@@ -143,12 +152,14 @@ class ConversationService:
     def takeover_conversation(
         db: Session,
         conversation_id: str,
-        reason: Optional[str] = None
+        reason: Optional[str] = None,
+        user_id: Optional[int] = None
     ) -> Conversation:
         """人工接管对话"""
-        conversation = db.query(Conversation).filter(
-            Conversation.id == conversation_id
-        ).first()
+        query = db.query(Conversation).filter(Conversation.id == conversation_id)
+        if user_id is not None:
+            query = query.filter(Conversation.user_id == user_id)
+        conversation = query.first()
 
         if not conversation:
             raise ValueError("Conversation not found")
@@ -166,11 +177,12 @@ class ConversationService:
         return conversation
 
     @staticmethod
-    def release_conversation(db: Session, conversation_id: str) -> Conversation:
+    def release_conversation(db: Session, conversation_id: str, user_id: Optional[int] = None) -> Conversation:
         """释放对话（交回AI）"""
-        conversation = db.query(Conversation).filter(
-            Conversation.id == conversation_id
-        ).first()
+        query = db.query(Conversation).filter(Conversation.id == conversation_id)
+        if user_id is not None:
+            query = query.filter(Conversation.user_id == user_id)
+        conversation = query.first()
 
         if not conversation:
             raise ValueError("Conversation not found")

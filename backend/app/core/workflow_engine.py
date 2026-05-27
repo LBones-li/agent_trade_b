@@ -249,7 +249,12 @@ class WorkflowEngine:
         if execution_id in self._callbacks:
             for callback in self._callbacks[execution_id]:
                 try:
-                    asyncio.create_task(callback(execution))
+                    task = asyncio.create_task(callback(execution))
+                    task.add_done_callback(
+                        lambda t, eid=execution_id: t.exception() and logger.warning(
+                            "Callback task failed for execution %s: %s", eid, t.exception()
+                        ) if not t.cancelled() else None
+                    )
                 except Exception as e:
                     logger.warning("Callback notification failed for execution %s: %s", execution_id, e)
 

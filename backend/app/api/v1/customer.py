@@ -91,7 +91,11 @@ async def create_customer(
     data["user_id"] = current_user.id
     db_customer = Customer(**data)
     db.add(db_customer)
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(db_customer)
 
     return db_customer
@@ -136,7 +140,11 @@ async def update_customer(
     for key, value in update_data.items():
         setattr(customer, key, value)
 
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(customer)
 
     return customer
@@ -157,7 +165,11 @@ async def delete_customer(
         raise HTTPException(status_code=404, detail="Customer not found")
 
     db.delete(customer)
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
     return {"message": "Customer deleted"}
 
@@ -194,7 +206,11 @@ async def bulk_create_customers(
         db.flush()
         created.append(db_customer)
 
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
     return {
         "created": len(created),
@@ -222,7 +238,11 @@ async def add_tags(
     new_tags = list(set(current_tags + tags))
     customer.tags_json = new_tags
 
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
     return {"tags": new_tags}
 
@@ -246,7 +266,11 @@ async def remove_tags(
     new_tags = [t for t in current_tags if t not in tags]
     customer.tags_json = new_tags
 
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
     return {"tags": new_tags}
 

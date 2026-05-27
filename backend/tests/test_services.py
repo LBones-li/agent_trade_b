@@ -254,7 +254,7 @@ class TestStatsService:
         db = MagicMock()
         db.query.return_value.filter.return_value.group_by.return_value.all.return_value = []
 
-        result = StatsService.get_stats_by_platform(db, days=30)
+        result = StatsService.get_stats_by_platform(db, user_id=1, days=30)
         assert result == []
 
     def test_get_stats_by_country(self):
@@ -263,7 +263,7 @@ class TestStatsService:
         db = MagicMock()
         db.query.return_value.filter.return_value.group_by.return_value.all.return_value = []
 
-        result = StatsService.get_stats_by_country(db, days=30)
+        result = StatsService.get_stats_by_country(db, user_id=1, days=30)
         assert result == []
 
     def test_get_conversion_funnel(self):
@@ -272,7 +272,7 @@ class TestStatsService:
         db = MagicMock()
         db.query.return_value.filter.return_value.scalar.return_value = 0
 
-        result = StatsService.get_conversion_funnel(db, days=30)
+        result = StatsService.get_conversion_funnel(db, user_id=1, days=30)
         assert "stages" in result
         assert "conversion_rates" in result
 

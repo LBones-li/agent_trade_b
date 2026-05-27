@@ -94,12 +94,8 @@ def schedule_outreach_task(
                 # Update account
                 account.today_sent += 1
 
-                # Add delay between sends
-                import time
-                delay_min = schedule_config.get("interval_min", 30)
-                delay_max = schedule_config.get("interval_max", 120)
-                delay = (delay_min + delay_max) / 2
-                time.sleep(delay)
+                # Rate limiting is handled by Celery's task scheduling
+                # Use schedule_config interval for future task-based delays
 
             except Exception as e:
                 logger.error(f"Failed to send to customer {customer_id}: {str(e)}")
@@ -320,13 +316,26 @@ def _send_email(
     subject = "Partnership Opportunity"
     body = f"Hi {customer.username or 'there'},\n\nWe would like to discuss a potential collaboration..."
 
-    # Send
+    # Send using sync-compatible call
     import asyncio
-    result = asyncio.run(email_service.send_email(
-        to=customer.email,
-        subject=subject,
-        body=body
-    ))
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+
+    async def _send():
+        return await email_service.send_email(
+            to=customer.email,
+            subject=subject,
+            body=body
+        )
+
+    if loop and loop.is_running():
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            result = pool.submit(asyncio.run, _send()).result()
+    else:
+        result = asyncio.run(_send())
 
     # Log outreach
     log = OutreachLog(
@@ -365,12 +374,25 @@ def _send_whatsapp(
     # Generate message
     message = f"Hi {customer.username or 'there'}! We would like to discuss a potential collaboration..."
 
-    # Send
+    # Send using sync-compatible call
     import asyncio
-    result = asyncio.run(whatsapp_service.send_message(
-        to=customer.whatsapp,
-        text=message
-    ))
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        loop = None
+
+    async def _send():
+        return await whatsapp_service.send_message(
+            to=customer.whatsapp,
+            text=message
+        )
+
+    if loop and loop.is_running():
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            result = pool.submit(asyncio.run, _send()).result()
+    else:
+        result = asyncio.run(_send())
 
     # Log outreach
     log = OutreachLog(

@@ -96,7 +96,7 @@ async def get_messages(
     db: Session = Depends(get_db)
 ):
     """获取对话消息"""
-    return ConversationService.get_messages(db, conversation_id, limit)
+    return ConversationService.get_messages(db, conversation_id, limit, user_id=current_user.id)
 
 
 @router.post("/{conversation_id}/messages", response_model=MessageResponse)
@@ -221,7 +221,7 @@ async def takeover_conversation(
 ):
     """人工接管对话"""
     try:
-        ConversationService.takeover_conversation(db, conversation_id, reason)
+        ConversationService.takeover_conversation(db, conversation_id, reason, user_id=current_user.id)
         return {"message": "Conversation taken over", "reason": reason}
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -235,7 +235,7 @@ async def release_conversation(
 ):
     """释放对话（交回AI）"""
     try:
-        ConversationService.release_conversation(db, conversation_id)
+        ConversationService.release_conversation(db, conversation_id, user_id=current_user.id)
         return {"message": "Conversation released to AI"}
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

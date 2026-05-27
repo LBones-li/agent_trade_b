@@ -23,7 +23,7 @@ async def get_outreach_stats(
     db: Session = Depends(get_db),
 ):
     """获取外联统计"""
-    return OutreachService.get_outreach_stats(db, customer_id=customer_id, days=days)
+    return OutreachService.get_outreach_stats(db, user_id=current_user.id, customer_id=customer_id, days=days)
 
 
 @router.get("")
@@ -66,7 +66,7 @@ async def get_outreach_log(
     db: Session = Depends(get_db),
 ):
     """获取外联记录详情"""
-    log = OutreachService.get_outreach_log(db, log_id)
+    log = OutreachService.get_outreach_log(db, log_id, user_id=current_user.id)
     if not log:
         raise HTTPException(status_code=404, detail="Outreach log not found")
     return log
@@ -101,6 +101,6 @@ async def update_outreach_status(
 ):
     """更新外联状态"""
     try:
-        return OutreachService.update_outreach_status(db, log_id, status)
+        return OutreachService.update_outreach_status(db, log_id, status, user_id=current_user.id)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

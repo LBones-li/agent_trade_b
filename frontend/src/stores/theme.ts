@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 
+let mediaListenerAttached = false
+
 interface ThemeState {
   isDark: boolean
   toggleTheme: () => void
@@ -31,10 +33,13 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
       get().setTheme(true)
     }
 
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-      if (!localStorage.getItem('theme')) {
-        get().setTheme(e.matches)
-      }
-    })
+    if (!mediaListenerAttached) {
+      mediaListenerAttached = true
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        if (!localStorage.getItem('theme')) {
+          get().setTheme(e.matches)
+        }
+      })
+    }
   },
 }))
