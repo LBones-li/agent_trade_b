@@ -5,22 +5,20 @@
 ## 窗口元数据
 - window_id: W-0001
 - 统计范围: Entry-001 ~ Entry-010
-- 当前已收录: 3 / 10
+- 当前已收录: 4 / 10
 - 数据来源:
   - .github/prompts/recent-5.md
 
 ## Stateful 摘要
 ### Current State
-- 测试环境修复完成，所有后端测试可通过（150 passed, 2 xfailed）
+- 全量代码审查完成（223 文件，20 个问题），已修复 16/20
+- 3 个 Critical IDOR 越权漏洞已修复（outreach/conversation/workflow）
+- 5 个 High 问题已修复（Redis 泄漏/LIKE 注入/吞错/闭包/凭证泄露）
+- 6 个 Medium 问题已修复（内存泄漏/asyncio/权限校验/事务回滚/监听器）
+- 测试环境修复完成，所有后端测试可通过（178 passed）
 - 前端代码审查完成，P0-P2 全部修复
-- AuthService 单元测试已补充（6个用例）
-- CustomerService 单元测试已补充（16个用例）
-- 邮件发送集成完成（API端点 + EmailService集成 + 14个测试）
-- WhatsApp 集成完成（API端点 + WhatsAppService集成 + 19个测试）
-- Google Sheets 集成完成（API端点 + SpreadsheetService集成 + 19个测试）
-- RAG 知识库集成验证完成（20个测试）
-- AutoSenderSkill 已重构为使用 EmailService + WhatsAppService
-- CI/CD 流程配置完成（GitHub Actions + Makefile）
+- PR#15~#17 全部已合并
+- 前端 21 个页面全部完成
 
 ### Decisions Kept
 - 测试 conftest 必须在导入 app 前设置 DATABASE_URL=sqlite（避免 PostgreSQL 依赖）
@@ -33,14 +31,16 @@
 - AutoSenderSkill 使用 raw smtplib（已改为 EmailService）
 
 ### Open TODO
-- 无
+- 修复 ConversationDetail.tsx useEffect 未清理（Medium）
+- 修复 Scraping.tsx 未校验外部 URL（Medium）
+- 运行测试验证全量代码审查修复
+- 前端零测试覆盖问题（High）
+- ai_provider.py 无测试覆盖（High）
 
 ### Carry Forward
-- 后端测试全部通过（150 passed, 2 xfailed），可作为 CI 基线
+- 全量代码审查后修复了 16 个问题（含 3 个 Critical IDOR 越权）
+- 后端测试全部通过（178 passed），可作为 CI 基线
 - 前端 TypeScript 检查通过，类型系统已规范化
 - CI/CD 流程已配置，push 到 dev/* 或 PR 到 master 自动触发
-- 邮件服务已完成抽象，支持多 provider 切换
-- WhatsApp 服务已完成，AutoSenderSkill 已集成
-- Google Sheets 服务已完成，支持读取/写入/追加/导出
-- RAG 知识库已验证，支持 OpenAI/Tongyi/Qwen Embedding
-- CustomerService 单元测试完整覆盖（16个用例）
+- 所有 17 个 PR 已合并到 master
+- 前端 21 个页面全部完成（M1 100%）

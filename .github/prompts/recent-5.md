@@ -3,6 +3,15 @@
 > 规则：每次新增 1 条，超过 5 条时删除最旧 1 条，仅保留最近 5 条。
 > 单条定义：一次对话 + 对应操作（代码/配置/文档/命令）= 1 条。
 
+## Entry-008 (2026-05-27)
+- **对话**: Review Skill - 全量代码审查 + 修复
+- **操作**:
+  - 全量代码审查（223 文件，+18521/-10353 行，78 提交）
+  - 发现 20 个问题（Critical×3/High×5/Medium×8/Low×4）
+  - 修复 16/20 个问题：3 个 IDOR 越权 + 5 个 High + 6 个 Medium + 2 个前端
+  - 同步审查报告到项目进度文档
+- **文件**: backend/app/api/v1/outreach.py, backend/app/services/outreach_service.py, backend/app/api/v1/conversation.py, backend/app/services/conversation_service.py, backend/app/api/v1/workflow.py, backend/app/api/v1/admin.py, backend/app/services/customer_service.py, backend/app/core/agent.py, backend/app/core/workflow_engine.py, backend/app/api/v1/customer.py, frontend/src/components/WorkflowEditor/WorkflowCanvas.tsx, frontend/src/views/Admin.tsx, frontend/src/stores/theme.ts, docs/项目进度文档.md, .github/prompts/recent-5.md, .github/prompts/todos.md
+
 ## Entry-007 (2026-05-21)
 - **对话**: Backend Skill - 修复 4 个后端 Bug
 - **操作**:
