@@ -5,9 +5,9 @@
 ## 进行中
 
 - [ ] 补充项目具体开发规范
-- [ ] 修复 ConversationDetail.tsx useEffect 未清理（Medium）
-- [ ] 修复 Scraping.tsx 未校验外部 URL（Medium）
-- [ ] 运行测试验证全量代码审查修复
+- [x] 修复 ConversationDetail.tsx useEffect 未清理（Medium, 2026-05-27: AbortController cleanup）
+- [x] 修复 Scraping.tsx 未校验外部 URL（Medium, 2026-05-27: isSafeUrl 校验 http/https 协议）
+- [x] 运行测试验证全量代码审查修复（2026-05-27: 178 passed, tsc通过）
 - [ ] 前端零测试覆盖问题（High）
 - [ ] ai_provider.py 无测试覆盖（High）
 
