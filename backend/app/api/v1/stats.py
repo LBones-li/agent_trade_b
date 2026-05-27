@@ -67,7 +67,7 @@ async def get_stats_by_platform(
     db: Session = Depends(get_db)
 ):
     """按平台获取统计"""
-    return {"platforms": StatsService.get_stats_by_platform(db, days)}
+    return {"platforms": StatsService.get_stats_by_platform(db, current_user.id, days)}
 
 
 @router.get("/by-country")
@@ -77,7 +77,7 @@ async def get_stats_by_country(
     db: Session = Depends(get_db)
 ):
     """按国家获取统计"""
-    return {"countries": StatsService.get_stats_by_country(db, days)}
+    return {"countries": StatsService.get_stats_by_country(db, current_user.id, days)}
 
 
 @router.get("/conversion-funnel")
@@ -87,4 +87,4 @@ async def get_conversion_funnel(
     db: Session = Depends(get_db)
 ):
     """获取转化漏斗数据"""
-    return StatsService.get_conversion_funnel(db, days)
+    return StatsService.get_conversion_funnel(db, current_user.id, days)

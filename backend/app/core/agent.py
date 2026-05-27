@@ -270,9 +270,19 @@ class AgentOrchestrator:
 
     def update_conversation(self, conversation_id: str, data: Dict[str, Any]):
         """Update a conversation context"""
-        if conversation_id in self._conversations:
-            for key, value in data.items():
-                setattr(self._conversations[conversation_id], key, value)
+        if conversation_id not in self._conversations:
+            # Evict oldest entries if at capacity
+            if len(self._conversations) >= 100:
+                oldest_key = next(iter(self._conversations))
+                del self._conversations[oldest_key]
+            self._conversations[conversation_id] = MessageContext(
+                conversation_id=conversation_id,
+                customer_id=0,
+                platform="",
+                incoming_message="",
+            )
+        for key, value in data.items():
+            setattr(self._conversations[conversation_id], key, value)
 
     def cleanup_conversation(self, conversation_id: str):
         """Remove a conversation context"""

@@ -87,6 +87,9 @@ class Settings(BaseSettings):
     DINGTALK_APP_KEY: str = ""
     DINGTALK_APP_SECRET: str = ""
 
+    # Credential Encryption
+    CREDENTIAL_ENCRYPTION_KEY: str = ""
+
     # Security
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
@@ -127,4 +130,13 @@ if not settings.SECRET_KEY or settings.SECRET_KEY == "":
     raise RuntimeError(
         "SECRET_KEY must be set via environment variable or .env file. "
         "Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(64))\""
+    )
+
+# Warn about missing encryption key
+if not settings.CREDENTIAL_ENCRYPTION_KEY:
+    import warnings
+    warnings.warn(
+        "CREDENTIAL_ENCRYPTION_KEY not set. Account credentials will be stored in PLAINTEXT. "
+        "Generate a key with: python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\"",
+        stacklevel=2
     )

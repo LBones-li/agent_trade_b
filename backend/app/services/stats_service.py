@@ -106,6 +106,7 @@ class StatsService:
     @staticmethod
     def get_stats_by_platform(
         db: Session,
+        user_id: int,
         days: int = 30
     ) -> List[Dict[str, Any]]:
         """按平台获取统计"""
@@ -115,6 +116,7 @@ class StatsService:
             Customer.platform,
             func.count(Customer.id).label("count")
         ).filter(
+            Customer.user_id == user_id,
             Customer.created_at >= start_date
         ).group_by(Customer.platform).all()
 
@@ -126,6 +128,7 @@ class StatsService:
     @staticmethod
     def get_stats_by_country(
         db: Session,
+        user_id: int,
         days: int = 30
     ) -> List[Dict[str, Any]]:
         """按国家获取统计"""
@@ -135,6 +138,7 @@ class StatsService:
             Customer.country,
             func.count(Customer.id).label("count")
         ).filter(
+            Customer.user_id == user_id,
             Customer.created_at >= start_date
         ).group_by(Customer.country).all()
 
@@ -150,18 +154,21 @@ class StatsService:
     @staticmethod
     def get_conversion_funnel(
         db: Session,
+        user_id: int,
         days: int = 30
     ) -> Dict[str, Any]:
         """获取转化漏斗数据"""
         start_date = datetime.utcnow() - timedelta(days=days)
 
         total_customers = db.query(func.count(Customer.id)).filter(
+            Customer.user_id == user_id,
             Customer.created_at >= start_date
         ).scalar()
 
         contacted = db.query(
             func.count(OutreachLog.id.distinct())
         ).filter(
+            OutreachLog.user_id == user_id,
             OutreachLog.created_at >= start_date,
             OutreachLog.status.in_(["sent", "delivered", "opened", "replied"])
         ).scalar()
@@ -169,10 +176,12 @@ class StatsService:
         engaged = db.query(
             func.count(Conversation.id.distinct())
         ).filter(
+            Conversation.user_id == user_id,
             Conversation.created_at >= start_date
         ).scalar()
 
         converted = db.query(func.count(Customer.id)).filter(
+            Customer.user_id == user_id,
             Customer.created_at >= start_date,
             Customer.status == "converted"
         ).scalar()

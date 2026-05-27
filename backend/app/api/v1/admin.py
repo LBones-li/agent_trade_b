@@ -221,7 +221,10 @@ async def update_account(
 
     update_data = account_update.model_dump(exclude_unset=True)
     for key, value in update_data.items():
-        setattr(account, key, value)
+        if key == "credentials":
+            account.credentials_json = value
+        else:
+            setattr(account, key, value)
 
     db.commit()
     db.refresh(account)
@@ -260,7 +263,8 @@ async def list_tasks(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
-    """列出任务"""
+    """列出任务（管理员）"""
+    _require_admin(current_user)
     query = db.query(TaskQueue)
 
     if status:
@@ -319,12 +323,19 @@ async def system_health(
 
     # Check Redis
     redis_ok = False
+    r = None
     try:
         r = redis.from_url(settings.REDIS_URL)
         r.ping()
         redis_ok = True
     except Exception:
         pass
+    finally:
+        if r is not None:
+            try:
+                r.close()
+            except Exception:
+                pass
 
     return {
         "status": "healthy" if db_ok and redis_ok else "degraded",

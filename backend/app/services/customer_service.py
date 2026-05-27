@@ -28,10 +28,11 @@ class CustomerService:
         if country:
             query = query.filter(Customer.country == country)
         if search:
+            escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             query = query.filter(or_(
-                Customer.username.ilike(f"%{search}%"),
-                Customer.email.ilike(f"%{search}%"),
-                Customer.company_name.ilike(f"%{search}%"),
+                Customer.username.ilike(f"%{escaped}%", escape="\\"),
+                Customer.email.ilike(f"%{escaped}%", escape="\\"),
+                Customer.company_name.ilike(f"%{escaped}%", escape="\\"),
             ))
 
         total = query.count()

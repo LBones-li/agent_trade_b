@@ -17,6 +17,8 @@ export default function WorkflowCanvas({ steps, connections, skills, onStepsChan
   const [connectingFrom, setConnectingFrom] = useState<string | null>(null)
   const [mousePos, setMousePos] = useState<{ x: number; y: number } | null>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
+  const stepsRef = useRef(steps)
+  stepsRef.current = steps
 
   const handleDragOver = (e: DragEvent) => {
     e.preventDefault()
@@ -57,7 +59,7 @@ export default function WorkflowCanvas({ steps, connections, skills, onStepsChan
     const startY = e.clientY - step.y
 
     const handleMove = (moveE: MouseEvent) => {
-      onStepsChange(steps.map((s) =>
+      onStepsChange(stepsRef.current.map((s) =>
         s.id === stepId ? { ...s, x: moveE.clientX - startX, y: moveE.clientY - startY } : s
       ))
     }

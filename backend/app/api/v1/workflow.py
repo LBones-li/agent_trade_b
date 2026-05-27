@@ -217,7 +217,8 @@ async def execute_workflow(
                 finished_at=exec_obj.completed_at,
             )
         except Exception:
-            pass
+            import logging
+            logging.getLogger(__name__).exception("Failed to persist execution status for %s", execution.id)
 
     async def execution_generator():
         try:
@@ -252,13 +253,23 @@ async def get_execution(
     return execution
 
 
+def _verify_execution_ownership(db: Session, execution_id: str, user_id: int):
+    """验证执行记录归属"""
+    execution = WorkflowService.get_execution(db, execution_id, user_id=user_id)
+    if not execution:
+        raise HTTPException(status_code=404, detail="Execution not found")
+    return execution
+
+
 @router.post("/executions/{execution_id}/interrupt")
 async def interrupt_execution(
     execution_id: str,
     request: ExecutionInterruptRequest,
-    current_user: models.User = Depends(get_current_active_user)
+    current_user: models.User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """中断/接管执行"""
+    _verify_execution_ownership(db, execution_id, current_user.id)
     agent = get_agent()
     return await agent.handle_interrupt(execution_id, request.action, request.data)
 
@@ -266,9 +277,11 @@ async def interrupt_execution(
 @router.post("/executions/{execution_id}/pause")
 async def pause_execution(
     execution_id: str,
-    current_user: models.User = Depends(get_current_active_user)
+    current_user: models.User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """暂停执行"""
+    _verify_execution_ownership(db, execution_id, current_user.id)
     agent = get_agent()
     agent.pause_execution(execution_id)
     return {"message": "Execution paused"}
@@ -277,9 +290,11 @@ async def pause_execution(
 @router.post("/executions/{execution_id}/resume")
 async def resume_execution(
     execution_id: str,
-    current_user: models.User = Depends(get_current_active_user)
+    current_user: models.User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """恢复执行"""
+    _verify_execution_ownership(db, execution_id, current_user.id)
     agent = get_agent()
     agent.resume_execution(execution_id)
     return {"message": "Execution resumed"}
@@ -288,9 +303,11 @@ async def resume_execution(
 @router.post("/executions/{execution_id}/cancel")
 async def cancel_execution(
     execution_id: str,
-    current_user: models.User = Depends(get_current_active_user)
+    current_user: models.User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
     """取消执行"""
+    _verify_execution_ownership(db, execution_id, current_user.id)
     agent = get_agent()
     agent.cancel_execution(execution_id)
     return {"message": "Execution cancelled"}

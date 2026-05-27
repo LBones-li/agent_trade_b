@@ -254,7 +254,9 @@ function AccountManagement() {
 
   const openEdit = (record: AccountRecord) => {
     setEditingAccount(record)
-    form.setFieldsValue(record)
+    // Exclude sensitive fields from form
+    const { credentials: _creds, ...safeFields } = record as AccountRecord & { credentials?: unknown }
+    form.setFieldsValue(safeFields)
     setModalOpen(true)
   }
 

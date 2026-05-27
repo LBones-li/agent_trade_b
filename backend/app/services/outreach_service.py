@@ -33,9 +33,12 @@ class OutreachService:
         return query.order_by(OutreachLog.created_at.desc()).limit(limit).all()
 
     @staticmethod
-    def get_outreach_log(db: Session, log_id: str) -> Optional[OutreachLog]:
+    def get_outreach_log(db: Session, log_id: str, user_id: Optional[int] = None) -> Optional[OutreachLog]:
         """获取外联记录"""
-        return db.query(OutreachLog).filter(OutreachLog.id == log_id).first()
+        query = db.query(OutreachLog).filter(OutreachLog.id == log_id)
+        if user_id is not None:
+            query = query.filter(OutreachLog.user_id == user_id)
+        return query.first()
 
     @staticmethod
     def create_outreach_log(
@@ -69,10 +72,14 @@ class OutreachService:
         db: Session,
         log_id: str,
         status: str,
+        user_id: Optional[int] = None,
         **kwargs
     ) -> OutreachLog:
         """更新外联状态"""
-        log = db.query(OutreachLog).filter(OutreachLog.id == log_id).first()
+        query = db.query(OutreachLog).filter(OutreachLog.id == log_id)
+        if user_id is not None:
+            query = query.filter(OutreachLog.user_id == user_id)
+        log = query.first()
         if not log:
             raise ValueError(f"Outreach log {log_id} not found")
 
@@ -104,6 +111,7 @@ class OutreachService:
     @staticmethod
     def get_outreach_stats(
         db: Session,
+        user_id: int,
         customer_id: Optional[int] = None,
         days: int = 30
     ) -> Dict[str, Any]:
@@ -113,6 +121,7 @@ class OutreachService:
 
         start_date = datetime.utcnow() - timedelta(days=days)
         query = db.query(OutreachLog).filter(
+            OutreachLog.user_id == user_id,
             OutreachLog.created_at >= start_date
         )
 
@@ -126,6 +135,7 @@ class OutreachService:
             OutreachLog.status,
             func.count(OutreachLog.id).label("count")
         ).filter(
+            OutreachLog.user_id == user_id,
             OutreachLog.created_at >= start_date
         )
         if customer_id:
@@ -137,6 +147,7 @@ class OutreachService:
             OutreachLog.channel,
             func.count(OutreachLog.id).label("count")
         ).filter(
+            OutreachLog.user_id == user_id,
             OutreachLog.created_at >= start_date
         )
         if customer_id:
