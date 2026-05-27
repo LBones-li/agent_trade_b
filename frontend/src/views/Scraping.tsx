@@ -13,6 +13,16 @@ import type { ColumnsType } from 'antd/es/table'
 
 const { Title, Text } = Typography
 
+function isSafeUrl(url: string | undefined): boolean {
+  if (!url) return false
+  try {
+    const { protocol } = new URL(url)
+    return protocol === 'http:' || protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
 const platformColors: Record<string, string> = {
   tiktok: '#000',
   instagram: '#e1306c',
@@ -125,7 +135,7 @@ export default function Scraping() {
       key: 'username',
       render: (v: string, record) => (
         <Space>
-          {record.avatar && <img src={record.avatar} alt="" style={{ width: 24, height: 24, borderRadius: '50%' }} />}
+          {isSafeUrl(record.avatar) && <img src={record.avatar} alt="" style={{ width: 24, height: 24, borderRadius: '50%' }} />}
           <Text strong>{v}</Text>
         </Space>
       ),

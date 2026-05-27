@@ -24,12 +24,18 @@ export default function ConversationDetail() {
 
   useEffect(() => {
     if (!id) return
+    const controller = new AbortController()
     conversationApi.get(id)
       .then((data) => {
-        setConversation(data)
-        setMessages(data.messages || [])
+        if (!controller.signal.aborted) {
+          setConversation(data)
+          setMessages(data.messages || [])
+        }
       })
-      .finally(() => setLoading(false))
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
   }, [id])
 
   useEffect(() => {
