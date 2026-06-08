@@ -54,33 +54,33 @@ export default function Conversations() {
 
   const columns = [
     { title: 'ID', dataIndex: 'id', key: 'id', ellipsis: true, width: 100 },
-    { title: 'Customer', dataIndex: 'customerId', key: 'customerId', ellipsis: true },
+    { title: '客户', dataIndex: 'customerId', key: 'customerId', ellipsis: true },
     {
-      title: 'Platform', dataIndex: 'platform', key: 'platform',
+      title: '平台', dataIndex: 'platform', key: 'platform',
       render: (v: string) => <Tag color={platformColors[v] || 'default'}>{v}</Tag>,
     },
     {
-      title: 'Status', dataIndex: 'status', key: 'status',
+      title: '状态', dataIndex: 'status', key: 'status',
       render: (v: string) => <Tag color={statusColors[v] || 'default'}>{v}</Tag>,
     },
-    { title: 'Intent', dataIndex: 'currentIntent', key: 'currentIntent' },
-    { title: 'Last Message', dataIndex: 'lastMessage', key: 'lastMessage', ellipsis: true },
+    { title: '意向', dataIndex: 'currentIntent', key: 'currentIntent' },
+    { title: '最后消息', dataIndex: 'lastMessage', key: 'lastMessage', ellipsis: true },
     {
-      title: 'Action', key: 'action',
+      title: '操作', key: 'action',
       render: (_: unknown, record: ConversationItem) => (
-        <Button type="link" size="small" onClick={() => navigate(`/conversations/${record.id}`)}>View</Button>
+        <Button type="link" size="small" onClick={() => navigate(`/conversations/${record.id}`)}>查看</Button>
       ),
     },
   ]
 
   return (
     <div>
-      <Title level={4} style={{ marginBottom: 16 }}>Conversations</Title>
+      <Title level={4} style={{ marginBottom: 16 }}>对话中心</Title>
 
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         <Col xs={24} sm={8}>
           <Input
-            placeholder="Search customer/ID"
+            placeholder="搜索客户/ID"
             prefix={<SearchOutlined />}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -89,7 +89,7 @@ export default function Conversations() {
         </Col>
         <Col xs={12} sm={4}>
           <Select
-            placeholder="Platform"
+            placeholder="平台"
             value={filterPlatform}
             onChange={setFilterPlatform}
             allowClear
@@ -99,7 +99,7 @@ export default function Conversations() {
         </Col>
         <Col xs={12} sm={4}>
           <Select
-            placeholder="Status"
+            placeholder="状态"
             value={filterStatus}
             onChange={setFilterStatus}
             allowClear
@@ -114,7 +114,7 @@ export default function Conversations() {
         dataSource={conversations}
         rowKey="id"
         loading={loading}
-        pagination={{ showSizeChanger: true, showTotal: (t) => `Total ${t}` }}
+        pagination={{ showSizeChanger: true, showTotal: (t) => `共 ${t} 条` }}
       />
     </div>
   )

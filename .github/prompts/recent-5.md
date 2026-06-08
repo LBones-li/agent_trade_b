@@ -3,6 +3,18 @@
 > 规则：每次新增 1 条，超过 5 条时删除最旧 1 条，仅保留最近 5 条。
 > 单条定义：一次对话 + 对应操作（代码/配置/文档/命令）= 1 条。
 
+## Entry-010 (2026-06-08)
+- **对话**: Architect Skill - 项目落地性综合评估
+- **操作**:
+  - 并行评估后端/前端/测试/历史四个维度
+  - 后端：60+ API 端点完整实现，8 个 AI Skill 有真实逻辑，钉钉/Celery 部分骨架
+  - 前端：21 页面全部实质性实现，15 个可直接使用，组件复用率低
+  - 测试：后端 178 用例全绿，前端零测试，CI/CD 可运行
+  - 整体完成度修正为 65-70%（原标 98% 过于乐观）
+  - 生成面向非技术管理层的汇报建议
+  - 同步评估报告到项目进度文档（新增第 15 节）
+- **文件**: docs/项目进度文档.md, .github/prompts/recent-5.md
+
 ## Entry-009 (2026-05-27)
 - **对话**: Review Skill - 测试验证 + 2个Medium修复
 - **操作**:
@@ -33,21 +45,4 @@
   - 更新项目进度文档 + todos
 - **文件**: backend/app/api/v1/customer.py, backend/app/schemas/customer.py, backend/app/schemas/workflow.py, backend/app/schemas/auth.py, backend/app/schemas/outreach.py, backend/app/schemas/conversation.py, backend/app/schemas/account.py, backend/app/schemas/template.py, backend/app/db.py, backend/app/api/v1/workflow.py, backend/app/core/workflow_engine.py, backend/tests/integration/test_api.py, docs/项目进度文档.md, .github/prompts/todos.md
 
-## Entry-006 (2026-05-21)
-- **对话**: Review Skill - 后端健康检查 + Bug 记录
-- **操作**:
-  - 运行后端全量测试（150 passed, 2 xfailed）
-  - 检查 FastAPI 启动（83 路由正常）
-  - 检查 PostgreSQL/Redis/Skills 连接
-  - 发现 2 个 xfailed Bug + 2 个 Deprecation Warning
-  - 更新项目进度文档 + todos
-- **文件**: docs/项目进度文档.md, .github/prompts/todos.md
-
-## Entry-005 (2026-05-21)
-- **对话**: Backend Skill - 第三方API部署教程手册
-- **操作**:
-  - 生成第三方API部署教程手册（621行，覆盖17个服务）
-  - 更新 PR#7 记录（合并安全修复）
-  - 更新项目进度文档
-- **文件**: docs/第三方API部署教程手册.md, docs/项目进度文档.md
 

@@ -54,45 +54,45 @@ export default function CustomerDetail() {
   }
 
   if (loading) return <Spin size="large" style={{ display: 'block', margin: '100px auto' }} />
-  if (!customer) return <div>Customer not found</div>
+  if (!customer) return <div>客户不存在</div>
 
   return (
     <div>
       <Space style={{ marginBottom: 16, justifyContent: 'space-between', width: '100%' }}>
         <Space>
-          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/customers')}>Back</Button>
+          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/customers')}>返回</Button>
           <Title level={4} style={{ margin: 0 }}>{customer.username}</Title>
         </Space>
-        <Button type="primary" icon={<EditOutlined />} onClick={openEdit}>Edit</Button>
+        <Button type="primary" icon={<EditOutlined />} onClick={openEdit}>编辑</Button>
       </Space>
       <Card>
         <Descriptions bordered column={{ xs: 1, sm: 2 }}>
-          <Descriptions.Item label="Username">{customer.username}</Descriptions.Item>
-          <Descriptions.Item label="Email">{customer.email || '-'}</Descriptions.Item>
+          <Descriptions.Item label="用户名">{customer.username}</Descriptions.Item>
+          <Descriptions.Item label="邮箱">{customer.email || '-'}</Descriptions.Item>
           <Descriptions.Item label="WhatsApp">{customer.whatsapp || '-'}</Descriptions.Item>
-          <Descriptions.Item label="Phone">{customer.phone || '-'}</Descriptions.Item>
-          <Descriptions.Item label="Platform">
+          <Descriptions.Item label="电话">{customer.phone || '-'}</Descriptions.Item>
+          <Descriptions.Item label="平台">
             <Tag>{customer.platform}</Tag>
           </Descriptions.Item>
-          <Descriptions.Item label="Country">{customer.country || '-'}</Descriptions.Item>
-          <Descriptions.Item label="Category">{customer.category || '-'}</Descriptions.Item>
-          <Descriptions.Item label="Followers">{customer.follower_count ?? '-'}</Descriptions.Item>
-          <Descriptions.Item label="Status">
+          <Descriptions.Item label="国家">{customer.country || '-'}</Descriptions.Item>
+          <Descriptions.Item label="分类">{customer.category || '-'}</Descriptions.Item>
+          <Descriptions.Item label="粉丝数">{customer.follower_count ?? '-'}</Descriptions.Item>
+          <Descriptions.Item label="状态">
             <Tag color={statusColors[customer.status] || 'default'}>{customer.status}</Tag>
           </Descriptions.Item>
-          <Descriptions.Item label="Intent Level">
+          <Descriptions.Item label="意向等级">
             <Tag color={intentColors[customer.intent_level || ''] || 'default'}>{customer.intent_level || '-'}</Tag>
           </Descriptions.Item>
-          <Descriptions.Item label="Tags" span={2}>
+          <Descriptions.Item label="标签" span={2}>
             {customer.tags?.length ? customer.tags.map((t: string) => <Tag key={t}>{t}</Tag>) : '-'}
           </Descriptions.Item>
-          <Descriptions.Item label="Created">{customer.created_at}</Descriptions.Item>
-          <Descriptions.Item label="Updated">{customer.updated_at}</Descriptions.Item>
+          <Descriptions.Item label="创建时间">{customer.created_at}</Descriptions.Item>
+          <Descriptions.Item label="更新时间">{customer.updated_at}</Descriptions.Item>
         </Descriptions>
       </Card>
 
       <Modal
-        title="Edit Customer"
+        title="编辑客户"
         open={editOpen}
         onCancel={() => { setEditOpen(false); form.resetFields() }}
         onOk={() => form.submit()}
@@ -101,12 +101,12 @@ export default function CustomerDetail() {
         <Form form={form} layout="vertical" onFinish={handleSave}>
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="email" label="Email">
+              <Form.Item name="email" label="邮箱">
                 <Input />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="country" label="Country">
+              <Form.Item name="country" label="国家">
                 <Input />
               </Form.Item>
             </Col>
@@ -118,24 +118,24 @@ export default function CustomerDetail() {
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="phone" label="Phone">
+              <Form.Item name="phone" label="电话">
                 <Input />
               </Form.Item>
             </Col>
           </Row>
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="status" label="Status">
+              <Form.Item name="status" label="状态">
                 <Select options={statusOptions.map(s => ({ label: s, value: s }))} />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="intent_level" label="Intent Level">
+              <Form.Item name="intent_level" label="意向等级">
                 <Select options={intentOptions.map(v => ({ label: v, value: v }))} />
               </Form.Item>
             </Col>
           </Row>
-          <Form.Item name="category" label="Category">
+          <Form.Item name="category" label="分类">
             <Input />
           </Form.Item>
         </Form>

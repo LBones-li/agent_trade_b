@@ -147,7 +147,7 @@ export default function WorkflowCanvas({ steps, connections, skills, onStepsChan
     <div style={{ display: 'flex', height: '100%' }}>
       {/* Skill palette */}
       <div style={{ width: 200, borderRight: '1px solid #f0f0f0', overflow: 'auto', padding: 8 }}>
-        <Text strong style={{ display: 'block', marginBottom: 8 }}>Skills</Text>
+        <Text strong style={{ display: 'block', marginBottom: 8 }}>技能列表</Text>
         {skills.map((skill) => (
           <div
             key={skill.name}
@@ -250,7 +250,7 @@ export default function WorkflowCanvas({ steps, connections, skills, onStepsChan
 
         {steps.length === 0 && (
           <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', color: '#999' }}>
-            Drag skills from the left panel to create workflow steps
+            从左侧面板拖拽技能到此处创建工作流步骤
           </div>
         )}
 
@@ -259,7 +259,7 @@ export default function WorkflowCanvas({ steps, connections, skills, onStepsChan
             position: 'absolute', top: 8, left: '50%', transform: 'translateX(-50%)',
             background: '#fff7e6', border: '1px solid #faad14', borderRadius: 4, padding: '4px 12px', fontSize: 12,
           }}>
-            Click another step to connect (Esc to cancel)
+            点击另一个步骤进行连接（Esc 取消）
           </div>
         )}
       </div>

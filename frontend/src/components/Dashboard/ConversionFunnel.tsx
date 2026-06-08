@@ -12,11 +12,11 @@ interface FunnelStage {
 }
 
 const defaultStages: FunnelStage[] = [
-  { name: 'Total Customers', value: 0, color: '#1677ff' },
-  { name: 'Contacted', value: 0, color: '#52c41a' },
-  { name: 'Engaged', value: 0, color: '#faad14' },
-  { name: 'Replied', value: 0, color: '#fa8c16' },
-  { name: 'Converted', value: 0, color: '#f5222d' },
+  { name: '客户总数', value: 0, color: '#1677ff' },
+  { name: '已触达', value: 0, color: '#52c41a' },
+  { name: '已互动', value: 0, color: '#faad14' },
+  { name: '已回复', value: 0, color: '#fa8c16' },
+  { name: '已转化', value: 0, color: '#f5222d' },
 ]
 
 const stageColors = ['#1677ff', '#52c41a', '#faad14', '#fa8c16', '#f5222d']
@@ -49,7 +49,7 @@ export default function ConversionFunnel({ days = 30 }: { days?: number }) {
 
   return (
     <Card
-      title="Conversion Funnel"
+      title="转化漏斗"
       size="small"
       extra={<ReloadOutlined style={{ cursor: 'pointer' }} onClick={fetchFunnel} />}
     >

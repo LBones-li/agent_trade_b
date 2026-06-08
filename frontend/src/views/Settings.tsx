@@ -43,12 +43,12 @@ export default function Settings() {
     localStorage.setItem('email_notifications', String(settings.emailNotifications))
     localStorage.setItem('push_notifications', String(settings.pushNotifications))
     localStorage.setItem('browser_notifications', String(settings.browserNotifications))
-    message.success('Settings saved')
+    message.success('设置已保存')
   }
 
   const handlePasswordChange = async (values: { current: string; new_password: string; confirm: string }) => {
     if (values.new_password !== values.confirm) {
-      message.error('Passwords do not match')
+      message.error('两次密码不一致')
       return
     }
     try {
@@ -56,11 +56,11 @@ export default function Settings() {
         current_password: values.current,
         new_password: values.new_password,
       })
-      message.success('Password changed successfully')
+      message.success('密码修改成功')
       setPasswordOpen(false)
       passwordForm.resetFields()
     } catch {
-      message.error('Failed to change password')
+      message.error('密码修改失败')
     }
   }
 
@@ -86,30 +86,30 @@ export default function Settings() {
 
   return (
     <div>
-      <Title level={4} style={{ marginBottom: 24 }}>Settings</Title>
+      <Title level={4} style={{ marginBottom: 24 }}>设置</Title>
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
         {/* Left column */}
         <div style={{ flex: 1, minWidth: 300 }}>
-          <Card title="General" size="small">
+          <Card title="通用设置" size="small">
             <Form layout="vertical" onFinish={handleSave}>
-              <Form.Item label="App Name">
+              <Form.Item label="应用名称">
                 <Input
                   value={settings.appName}
                   onChange={(e) => updateSetting('appName', e.target.value)}
                 />
               </Form.Item>
-              <Form.Item label="Theme">
+              <Form.Item label="主题">
                 <Space>
                   <Switch
                     checked={isDark}
                     onChange={toggleTheme}
-                    checkedChildren="Dark"
-                    unCheckedChildren="Light"
+                    checkedChildren="深色"
+                    unCheckedChildren="浅色"
                   />
-                  <Text type="secondary">{isDark ? 'Dark Mode' : 'Light Mode'}</Text>
+                  <Text type="secondary">{isDark ? '深色模式' : '浅色模式'}</Text>
                 </Space>
               </Form.Item>
-              <Form.Item label="Language">
+              <Form.Item label="语言">
                 <Select
                   value={settings.language}
                   onChange={(v) => updateSetting('language', v)}
@@ -118,7 +118,7 @@ export default function Settings() {
                   <Select.Option value="zh">中文</Select.Option>
                 </Select>
               </Form.Item>
-              <Form.Item label="Timezone">
+              <Form.Item label="时区">
                 <Select
                   value={settings.timezone}
                   onChange={(v) => updateSetting('timezone', v)}
@@ -129,25 +129,25 @@ export default function Settings() {
                   <Select.Option value="Europe/London">Europe/London</Select.Option>
                 </Select>
               </Form.Item>
-              <Button type="primary" htmlType="submit" icon={<SaveOutlined />}>Save Settings</Button>
+              <Button type="primary" htmlType="submit" icon={<SaveOutlined />}>保存设置</Button>
             </Form>
           </Card>
 
-          <Card title="Notifications" size="small" style={{ marginTop: 16 }}>
+          <Card title="通知设置" size="small" style={{ marginTop: 16 }}>
             <Form layout="vertical">
-              <Form.Item label="Email Notifications">
+              <Form.Item label="邮件通知">
                 <Switch
                   checked={settings.emailNotifications}
                   onChange={(v) => updateSetting('emailNotifications', v)}
                 />
               </Form.Item>
-              <Form.Item label="Push Notifications">
+              <Form.Item label="推送通知">
                 <Switch
                   checked={settings.pushNotifications}
                   onChange={(v) => updateSetting('pushNotifications', v)}
                 />
               </Form.Item>
-              <Form.Item label="Browser Notifications">
+              <Form.Item label="浏览器通知">
                 <Switch
                   checked={settings.browserNotifications}
                   onChange={(v) => updateSetting('browserNotifications', v)}
@@ -174,17 +174,17 @@ export default function Settings() {
                 icon={<KeyOutlined />}
                 onClick={() => setPasswordOpen(true)}
               >
-                Change Password
+                修改密码
               </Button>
             </div>
           </Card>
 
-          <Card title="Connected Accounts" size="small" style={{ marginTop: 16 }}>
+          <Card title="关联账户" size="small" style={{ marginTop: 16 }}>
             <List
               size="small"
               dataSource={connectedAccounts}
               renderItem={(item) => (
-                <List.Item actions={[<Button type="link" size="small" key="add">Configure</Button>]}>
+                <List.Item actions={[<Button type="link" size="small" key="add">配置</Button>]}>
                   <Space>
                     {item.icon}
                     <div>
@@ -192,7 +192,7 @@ export default function Settings() {
                       <div><Text type="secondary" style={{ fontSize: 12 }}>{item.description}</Text></div>
                     </div>
                     <Tag color={item.connected ? 'green' : 'default'}>
-                      {item.connected ? 'Connected' : 'Not Configured'}
+                      {item.connected ? '已连接' : '未配置'}
                     </Tag>
                   </Space>
                 </List.Item>
@@ -200,7 +200,7 @@ export default function Settings() {
             />
           </Card>
 
-          <Card title="API Keys" size="small" style={{ marginTop: 16 }}>
+          <Card title="API 密钥" size="small" style={{ marginTop: 16 }}>
             <List
               size="small"
               dataSource={apiKeys}
@@ -215,7 +215,7 @@ export default function Settings() {
                       </div>
                     </Space>
                     <Space>
-                      <Tag color="default">Not Configured</Tag>
+                      <Tag color="default">未配置</Tag>
                       <Button
                         type="text"
                         size="small"
@@ -233,35 +233,35 @@ export default function Settings() {
 
       {/* Change Password Modal */}
       <Modal
-        title="Change Password"
+        title="修改密码"
         open={passwordOpen}
         onCancel={() => { setPasswordOpen(false); passwordForm.resetFields() }}
         onOk={() => passwordForm.submit()}
-        okText="Change Password"
+        okText="确认修改"
       >
         <Form form={passwordForm} layout="vertical" onFinish={handlePasswordChange}>
           <Form.Item
             name="current"
-            label="Current Password"
-            rules={[{ required: true, message: 'Please enter current password' }]}
+            label="当前密码"
+            rules={[{ required: true, message: '请输入当前密码' }]}
           >
             <Input.Password />
           </Form.Item>
           <Divider style={{ margin: '12px 0' }} />
           <Form.Item
             name="new_password"
-            label="New Password"
+            label="新密码"
             rules={[
-              { required: true, message: 'Please enter new password' },
-              { min: 8, message: 'Password must be at least 8 characters' },
+              { required: true, message: '请输入新密码' },
+              { min: 8, message: '密码至少需要 8 个字符' },
             ]}
           >
             <Input.Password />
           </Form.Item>
           <Form.Item
             name="confirm"
-            label="Confirm New Password"
-            rules={[{ required: true, message: 'Please confirm new password' }]}
+            label="确认新密码"
+            rules={[{ required: true, message: '请确认新密码' }]}
           >
             <Input.Password />
           </Form.Item>

@@ -71,13 +71,13 @@ export default function ConversationDetail() {
   }
 
   if (loading) return <Spin size="large" style={{ display: 'block', margin: '100px auto' }} />
-  if (!conversation) return <div>Conversation not found</div>
+  if (!conversation) return <div>对话不存在</div>
 
   return (
     <div>
       <Space style={{ marginBottom: 16 }}>
-        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/conversations')}>Back</Button>
-        <Title level={4} style={{ margin: 0 }}>Conversation</Title>
+        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/conversations')}>返回</Button>
+        <Title level={4} style={{ margin: 0 }}>对话详情</Title>
       </Space>
       <div style={{ display: 'flex', gap: 16, height: 'calc(100vh - 200px)' }}>
         {/* Messages */}
@@ -97,7 +97,7 @@ export default function ConversationDetail() {
                   color: msg.role === 'user' ? '#fff' : '#000',
                 }}>
                   {msg.ai_generated && (
-                    <Tag color="blue" style={{ marginBottom: 4, fontSize: 11 }}>AI Generated</Tag>
+                    <Tag color="blue" style={{ marginBottom: 4, fontSize: 11 }}>AI 生成</Tag>
                   )}
                   <div>{msg.content}</div>
                 </div>
@@ -109,7 +109,7 @@ export default function ConversationDetail() {
             <TextArea
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Type a message... (Ctrl+Enter to send)"
+              placeholder="输入消息...（Ctrl+Enter 发送）"
               autoSize={{ minRows: 1, maxRows: 4 }}
               onPressEnter={(e) => { if (e.ctrlKey) { e.preventDefault(); handleSend() } }}
             />
@@ -117,17 +117,17 @@ export default function ConversationDetail() {
           </div>
         </Card>
         {/* Info panel */}
-        <Card title="Conversation Info" style={{ width: 300 }} size="small">
+        <Card title="对话信息" style={{ width: 300 }} size="small">
           <Space direction="vertical" style={{ width: '100%' }}>
-            <div><Text strong>Platform: </Text><Tag>{conversation.platform}</Tag></div>
-            <div><Text strong>Status: </Text><Tag color={statusColors[conversation.status]}>{conversation.status}</Tag></div>
-            <div><Text strong>Intent: </Text>{conversation.current_intent || '-'}</div>
-            <div><Text strong>AI Handled: </Text>{conversation.ai_handled ? 'Yes' : 'No'}</div>
+            <div><Text strong>平台：</Text><Tag>{conversation.platform}</Tag></div>
+            <div><Text strong>状态：</Text><Tag color={statusColors[conversation.status]}>{conversation.status}</Tag></div>
+            <div><Text strong>意向：</Text>{conversation.current_intent || '-'}</div>
+            <div><Text strong>AI 处理：</Text>{conversation.ai_handled ? '是' : '否'}</div>
             <div style={{ marginTop: 16 }}>
               {conversation.manual_takeover ? (
-                <Button block onClick={handleRelease}>Release to AI</Button>
+                <Button block onClick={handleRelease}>释放给 AI</Button>
               ) : (
-                <Button type="primary" block onClick={handleTakeover}>Take Over</Button>
+                <Button type="primary" block onClick={handleTakeover}>接管对话</Button>
               )}
             </div>
           </Space>

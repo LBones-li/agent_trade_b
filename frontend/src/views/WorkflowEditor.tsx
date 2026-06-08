@@ -51,9 +51,9 @@ export default function WorkflowEditor() {
         ...values,
         configJson: JSON.stringify({ steps, connections }),
       })
-      message.success('Saved')
+      message.success('保存成功')
     } catch {
-      message.error('Save failed')
+      message.error('保存失败')
     } finally {
       setSaving(false)
     }
@@ -76,12 +76,12 @@ export default function WorkflowEditor() {
             onConnectionsChange={setConnections}
           />
         </div>
-        <Card title="Workflow Properties" size="small" style={{ width: 350, overflow: 'auto' }}>
+        <Card title="工作流属性" size="small" style={{ width: 350, overflow: 'auto' }}>
           <Form form={form} layout="vertical" size="small">
-            <Form.Item name="name" label="Name"><Input /></Form.Item>
-            <Form.Item name="description" label="Description"><Input.TextArea rows={2} /></Form.Item>
-            <Form.Item name="timeout" label="Timeout (s)"><InputNumber style={{ width: '100%' }} /></Form.Item>
-            <Form.Item name="maxRetries" label="Max Retries"><InputNumber style={{ width: '100%' }} min={0} /></Form.Item>
+            <Form.Item name="name" label="名称"><Input /></Form.Item>
+            <Form.Item name="description" label="描述"><Input.TextArea rows={2} /></Form.Item>
+            <Form.Item name="timeout" label="超时时间（秒）"><InputNumber style={{ width: '100%' }} /></Form.Item>
+            <Form.Item name="maxRetries" label="最大重试次数"><InputNumber style={{ width: '100%' }} min={0} /></Form.Item>
           </Form>
         </Card>
       </div>

@@ -60,15 +60,15 @@ export default function Analytics() {
     const dates = trends.map(t => t.date?.slice(5) || '')
     chart.setOption({
       tooltip: { trigger: 'axis' },
-      legend: { data: ['New Customers', 'Emails Sent', 'Replies', 'Converted'], bottom: 0 },
+      legend: { data: ['新增客户', '发送邮件', '收到回复', '转化客户'], bottom: 0 },
       grid: { left: 40, right: 20, top: 10, bottom: 40 },
       xAxis: { type: 'category', data: dates },
       yAxis: { type: 'value' },
       series: [
-        { name: 'New Customers', type: 'line', smooth: true, data: trends.map(t => t.new_customers || 0) },
-        { name: 'Emails Sent', type: 'line', smooth: true, data: trends.map(t => t.emails_sent || 0) },
-        { name: 'Replies', type: 'line', smooth: true, data: trends.map(t => t.emails_replied || 0) },
-        { name: 'Converted', type: 'line', smooth: true, data: trends.map(t => t.converted_customers || 0) },
+        { name: '新增客户', type: 'line', smooth: true, data: trends.map(t => t.new_customers || 0) },
+        { name: '发送邮件', type: 'line', smooth: true, data: trends.map(t => t.emails_sent || 0) },
+        { name: '收到回复', type: 'line', smooth: true, data: trends.map(t => t.emails_replied || 0) },
+        { name: '转化客户', type: 'line', smooth: true, data: trends.map(t => t.converted_customers || 0) },
       ],
     })
     const resize = () => chart.resize()
@@ -115,29 +115,29 @@ export default function Analytics() {
 
   return (
     <Spin spinning={loading}>
-      <Title level={4} style={{ marginBottom: 24 }}>Analytics</Title>
+      <Title level={4} style={{ marginBottom: 24 }}>数据分析</Title>
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} lg={6}>
-          <StatCard label="Total Customers" value={today?.new_customers ?? '--'} color="#1677ff" />
+          <StatCard label="客户总数" value={today?.new_customers ?? '--'} color="#1677ff" />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <StatCard label="Messages Sent" value={today?.emails_sent ?? '--'} color="#52c41a" />
+          <StatCard label="已发消息" value={today?.emails_sent ?? '--'} color="#52c41a" />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <StatCard label="Replies" value={today?.emails_replied ?? '--'} color="#faad14" />
+          <StatCard label="收到回复" value={today?.emails_replied ?? '--'} color="#faad14" />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <StatCard label="Conversions" value={today?.converted_customers ?? '--'} color="#f5222d" />
+          <StatCard label="转化客户" value={today?.converted_customers ?? '--'} color="#f5222d" />
         </Col>
       </Row>
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} lg={14}>
           <Card
-            title="Trends"
+            title="趋势"
             size="small"
             extra={<Radio.Group value={period} onChange={(e) => setPeriod(e.target.value)}>
-              <Radio.Button value="week">Week</Radio.Button>
-              <Radio.Button value="month">Month</Radio.Button>
+              <Radio.Button value="week">近一周</Radio.Button>
+              <Radio.Button value="month">近一月</Radio.Button>
             </Radio.Group>}
           >
             <div ref={trendChartRef} style={{ height: 300 }} />
@@ -149,12 +149,12 @@ export default function Analytics() {
       </Row>
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} lg={12}>
-          <Card title="By Platform" size="small">
+          <Card title="平台分布" size="small">
             <div ref={platformChartRef} style={{ height: 250 }} />
           </Card>
         </Col>
         <Col xs={24} lg={12}>
-          <Card title="Top Countries" size="small">
+          <Card title="国家排名" size="small">
             <div ref={countryChartRef} style={{ height: 250 }} />
           </Card>
         </Col>

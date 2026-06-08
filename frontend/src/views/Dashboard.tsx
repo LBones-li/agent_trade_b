@@ -43,16 +43,16 @@ export default function Dashboard() {
   }
 
   const leadColumns = [
-    { title: 'Name', dataIndex: 'name', key: 'name' },
-    { title: 'Username', dataIndex: 'username', key: 'username' },
+    { title: '姓名', dataIndex: 'name', key: 'name' },
+    { title: '用户名', dataIndex: 'username', key: 'username' },
     {
-      title: 'Intent', dataIndex: 'intent', key: 'intent',
+      title: '意向', dataIndex: 'intent', key: 'intent',
       render: (v: string) => <Tag color={intentColor[v] || 'default'}>{v}</Tag>,
     },
     {
-      title: 'Action', key: 'action',
+      title: '操作', key: 'action',
       render: (_: unknown, record: HighIntentLead) => (
-        <a onClick={() => navigate(`/customers/${record.id}`)}>View</a>
+        <a onClick={() => navigate(`/customers/${record.id}`)}>查看</a>
       ),
     },
   ]
@@ -66,11 +66,11 @@ export default function Dashboard() {
 
   return (
     <Spin spinning={loading}>
-      <Title level={4} style={{ marginBottom: 24 }}>Dashboard</Title>
+      <Title level={4} style={{ marginBottom: 24 }}>工作台</Title>
       <Row gutter={[16, 16]}>
         <Col xs={24} sm={12} lg={6}>
           <StatCard
-            label="New Customers"
+            label="新增客户"
             value={today?.new_customers ?? '--'}
             trend={calcTrend('new_customers')}
             color="#1677ff"
@@ -78,7 +78,7 @@ export default function Dashboard() {
         </Col>
         <Col xs={24} sm={12} lg={6}>
           <StatCard
-            label="Messages Sent"
+            label="已发消息"
             value={today?.emails_sent ?? '--'}
             trend={calcTrend('emails_sent')}
             color="#52c41a"
@@ -86,7 +86,7 @@ export default function Dashboard() {
         </Col>
         <Col xs={24} sm={12} lg={6}>
           <StatCard
-            label="Replies"
+            label="收到回复"
             value={today?.emails_replied ?? '--'}
             trend={calcTrend('emails_replied')}
             color="#faad14"
@@ -94,7 +94,7 @@ export default function Dashboard() {
         </Col>
         <Col xs={24} sm={12} lg={6}>
           <StatCard
-            label="Conversions"
+            label="转化客户"
             value={today?.converted_customers ?? '--'}
             trend={calcTrend('converted_customers')}
             color="#f5222d"
@@ -103,12 +103,12 @@ export default function Dashboard() {
       </Row>
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} lg={12}>
-          <Card title="Recent Activity" size="small">
+          <Card title="最近动态" size="small">
             <RecentActivity activities={activities} />
           </Card>
         </Col>
         <Col xs={24} lg={12}>
-          <Card title="High Intent Leads" size="small">
+          <Card title="高意向客户" size="small">
             <Table
               columns={leadColumns}
               dataSource={leads}
@@ -125,18 +125,18 @@ export default function Dashboard() {
           <ConversionFunnel />
         </Col>
         <Col xs={24} lg={12}>
-          <Card title="Conversion Rate" size="small">
+          <Card title="转化率" size="small">
             <div style={{ textAlign: 'center', padding: '20px 0' }}>
               <Typography.Title level={2} style={{ margin: 0, color: '#52c41a' }}>
                 {dashboard?.conversion_rate != null ? `${(dashboard.conversion_rate * 100).toFixed(1)}%` : '--'}
               </Typography.Title>
-              <Typography.Text type="secondary">Overall Conversion Rate</Typography.Text>
+              <Typography.Text type="secondary">总转化率</Typography.Text>
             </div>
             <div style={{ textAlign: 'center', padding: '10px 0' }}>
               <Typography.Title level={4} style={{ margin: 0, color: '#1677ff' }}>
                 {dashboard?.avg_response_time != null ? `${dashboard.avg_response_time.toFixed(0)}min` : '--'}
               </Typography.Title>
-              <Typography.Text type="secondary">Avg Response Time</Typography.Text>
+              <Typography.Text type="secondary">平均响应时间</Typography.Text>
             </div>
           </Card>
         </Col>

@@ -17,16 +17,16 @@ export default function WorkflowToolbar({ onSave, saving }: WorkflowToolbarProps
       alignItems: 'center',
     }}>
       <Space>
-        <Tooltip title="Undo"><Button icon={<UndoOutlined />} size="small" /></Tooltip>
-        <Tooltip title="Redo"><Button icon={<RedoOutlined />} size="small" /></Tooltip>
-        <Button type="primary" icon={<SaveOutlined />} size="small" onClick={onSave} loading={saving}>Save</Button>
-        <Button icon={<PlayCircleOutlined />} size="small">Execute</Button>
-        <Button icon={<ExportOutlined />} size="small">Export</Button>
+        <Tooltip title="撤销"><Button icon={<UndoOutlined />} size="small" /></Tooltip>
+        <Tooltip title="重做"><Button icon={<RedoOutlined />} size="small" /></Tooltip>
+        <Button type="primary" icon={<SaveOutlined />} size="small" onClick={onSave} loading={saving}>保存</Button>
+        <Button icon={<PlayCircleOutlined />} size="small">执行</Button>
+        <Button icon={<ExportOutlined />} size="small">导出</Button>
       </Space>
       <Space>
-        <Tooltip title="Zoom In"><Button icon={<ZoomInOutlined />} size="small" /></Tooltip>
-        <Tooltip title="Zoom Out"><Button icon={<ZoomOutOutlined />} size="small" /></Tooltip>
-        <Tooltip title="Fit View"><Button icon={<CompressOutlined />} size="small" /></Tooltip>
+        <Tooltip title="放大"><Button icon={<ZoomInOutlined />} size="small" /></Tooltip>
+        <Tooltip title="缩小"><Button icon={<ZoomOutOutlined />} size="small" /></Tooltip>
+        <Tooltip title="适应视图"><Button icon={<CompressOutlined />} size="small" /></Tooltip>
       </Space>
     </div>
   )

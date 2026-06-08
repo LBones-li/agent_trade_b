@@ -11,11 +11,11 @@ interface ActivityItem {
 }
 
 const mockActivities: ActivityItem[] = [
-  { id: '1', type: 'message_sent', description: 'Email sent to john@corp.com', timestamp: new Date(Date.now() - 300000).toISOString() },
-  { id: '2', type: 'reply_received', description: 'Reply received from Sarah (High Intent)', timestamp: new Date(Date.now() - 900000).toISOString() },
-  { id: '3', type: 'workflow_completed', description: 'Workflow "Lead Gen Q1" completed', timestamp: new Date(Date.now() - 1800000).toISOString() },
-  { id: '4', type: 'customer_created', description: 'New customer imported from LinkedIn', timestamp: new Date(Date.now() - 3600000).toISOString() },
-  { id: '5', type: 'system_alert', description: 'Rate limit warning for WhatsApp API', timestamp: new Date(Date.now() - 7200000).toISOString() },
+  { id: '1', type: 'message_sent', description: '已向 john@corp.com 发送邮件', timestamp: new Date(Date.now() - 300000).toISOString() },
+  { id: '2', type: 'reply_received', description: '收到 Sarah 的回复（高意向）', timestamp: new Date(Date.now() - 900000).toISOString() },
+  { id: '3', type: 'workflow_completed', description: '工作流「Q1 线索挖掘」已完成', timestamp: new Date(Date.now() - 1800000).toISOString() },
+  { id: '4', type: 'customer_created', description: '从 LinkedIn 导入新客户', timestamp: new Date(Date.now() - 3600000).toISOString() },
+  { id: '5', type: 'system_alert', description: 'WhatsApp API 频率限制告警', timestamp: new Date(Date.now() - 7200000).toISOString() },
 ]
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -29,10 +29,10 @@ const iconMap: Record<string, React.ReactNode> = {
 function timeAgo(timestamp: string): string {
   const diff = Date.now() - new Date(timestamp).getTime()
   const mins = Math.floor(diff / 60000)
-  if (mins < 60) return `${mins}m ago`
+  if (mins < 60) return `${mins} 分钟前`
   const hours = Math.floor(mins / 60)
-  if (hours < 24) return `${hours}h ago`
-  return `${Math.floor(hours / 24)}d ago`
+  if (hours < 24) return `${hours} 小时前`
+  return `${Math.floor(hours / 24)} 天前`
 }
 
 export default function RecentActivity({ activities }: { activities?: ActivityItem[] }) {
