@@ -10,7 +10,7 @@ interface StatCardProps {
   color?: string
 }
 
-export default function StatCard({ label, value, suffix, trend, period = 'vs last week', color = '#1677ff' }: StatCardProps) {
+export default function StatCard({ label, value, suffix, trend, period = '较上周', color = '#1677ff' }: StatCardProps) {
   return (
     <Card size="small">
       <Statistic

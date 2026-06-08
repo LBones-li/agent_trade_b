@@ -78,24 +78,24 @@ export default function Customers() {
   }
 
   const columns = [
-    { title: 'Username', dataIndex: 'username', key: 'username' },
+    { title: '用户名', dataIndex: 'username', key: 'username' },
     {
-      title: 'Platform', dataIndex: 'platform', key: 'platform',
+      title: '平台', dataIndex: 'platform', key: 'platform',
       render: (v: string) => <Tag color={platformColors[v]}>{v}</Tag>,
     },
-    { title: 'Email', dataIndex: 'email', key: 'email' },
-    { title: 'Country', dataIndex: 'country', key: 'country' },
-    { title: 'Followers', dataIndex: 'follower_count', key: 'follower_count' },
+    { title: '邮箱', dataIndex: 'email', key: 'email' },
+    { title: '国家', dataIndex: 'country', key: 'country' },
+    { title: '粉丝数', dataIndex: 'follower_count', key: 'follower_count' },
     {
-      title: 'Status', dataIndex: 'status', key: 'status',
+      title: '状态', dataIndex: 'status', key: 'status',
       render: (v: string) => <Tag color={statusColors[v] || 'default'}>{v}</Tag>,
     },
     {
-      title: 'Action', key: 'action',
+      title: '操作', key: 'action',
       render: (_: unknown, record: Customer) => (
         <Space>
-          <Button type="link" size="small" onClick={() => navigate(`/customers/${record.id}`)}>View</Button>
-          <Button type="link" size="small" onClick={() => openEdit(record)}>Edit</Button>
+          <Button type="link" size="small" onClick={() => navigate(`/customers/${record.id}`)}>查看</Button>
+          <Button type="link" size="small" onClick={() => openEdit(record)}>编辑</Button>
         </Space>
       ),
     },
@@ -104,16 +104,16 @@ export default function Customers() {
   return (
     <div>
       <Space style={{ marginBottom: 16, justifyContent: 'space-between', width: '100%' }}>
-        <Title level={4} style={{ margin: 0 }}>Customers</Title>
+        <Title level={4} style={{ margin: 0 }}>客户管理</Title>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateModalOpen(true)}>
-          New Customer
+          新建客户
         </Button>
       </Space>
 
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         <Col xs={24} sm={8}>
           <Input
-            placeholder="Search username/email"
+            placeholder="搜索用户名/邮箱"
             prefix={<SearchOutlined />}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1) }}
@@ -122,7 +122,7 @@ export default function Customers() {
         </Col>
         <Col xs={12} sm={4}>
           <Select
-            placeholder="Platform"
+            placeholder="平台"
             value={filterPlatform}
             onChange={(v) => { setFilterPlatform(v); setPage(1) }}
             allowClear
@@ -132,7 +132,7 @@ export default function Customers() {
         </Col>
         <Col xs={12} sm={4}>
           <Select
-            placeholder="Status"
+            placeholder="状态"
             value={filterStatus}
             onChange={(v) => { setFilterStatus(v); setPage(1) }}
             allowClear
@@ -152,14 +152,14 @@ export default function Customers() {
           pageSize,
           total,
           showSizeChanger: true,
-          showTotal: (t) => `Total ${t}`,
+          showTotal: (t) => `共 ${t} 条`,
           onChange: (p, ps) => { setPage(p); setPageSize(ps) },
         }}
       />
 
       {/* Create Modal */}
       <Modal
-        title="New Customer"
+        title="新建客户"
         open={createModalOpen}
         onCancel={() => { setCreateModalOpen(false); createForm.resetFields() }}
         onOk={() => createForm.submit()}
@@ -168,12 +168,12 @@ export default function Customers() {
         <Form form={createForm} layout="vertical" onFinish={handleCreate}>
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="username" label="Username" rules={[{ required: true }]}>
+              <Form.Item name="username" label="用户名" rules={[{ required: true }]}>
                 <Input />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="platform" label="Platform" rules={[{ required: true }]}>
+              <Form.Item name="platform" label="平台" rules={[{ required: true }]}>
                 <Select options={platformOptions.map(p => ({ label: p, value: p }))} />
               </Form.Item>
             </Col>
@@ -197,7 +197,7 @@ export default function Customers() {
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="category" label="Category">
+              <Form.Item name="category" label="分类">
                 <Input />
               </Form.Item>
             </Col>
@@ -207,7 +207,7 @@ export default function Customers() {
 
       {/* Edit Modal */}
       <Modal
-        title="Edit Customer"
+        title="编辑客户"
         open={editModalOpen}
         onCancel={() => { setEditModalOpen(false); setEditingCustomer(null); editForm.resetFields() }}
         onOk={() => editForm.submit()}
@@ -216,12 +216,12 @@ export default function Customers() {
         <Form form={editForm} layout="vertical" onFinish={handleEdit}>
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="email" label="Email">
+              <Form.Item name="email" label="邮箱">
                 <Input />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="country" label="Country">
+              <Form.Item name="country" label="国家">
                 <Input />
               </Form.Item>
             </Col>
@@ -233,24 +233,24 @@ export default function Customers() {
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="phone" label="Phone">
+              <Form.Item name="phone" label="电话">
                 <Input />
               </Form.Item>
             </Col>
           </Row>
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="status" label="Status">
+              <Form.Item name="status" label="状态">
                 <Select options={statusOptions.map(s => ({ label: s, value: s }))} />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="intent_level" label="Intent Level">
+              <Form.Item name="intent_level" label="意向等级">
                 <Select options={['low', 'medium', 'high', 'very_high'].map(v => ({ label: v, value: v }))} />
               </Form.Item>
             </Col>
           </Row>
-          <Form.Item name="category" label="Category">
+          <Form.Item name="category" label="分类">
             <Input />
           </Form.Item>
         </Form>
